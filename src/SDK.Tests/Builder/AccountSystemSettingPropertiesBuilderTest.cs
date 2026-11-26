@@ -47,5 +47,29 @@ namespace SDK.Tests
             Assert.IsNull(accountSystemSettingProperties.SigningDateAllowCustomPattern);
 
         }
+
+        [Test]
+        public void buildWithoutExpiryWarningDaysLeavesItNull()
+        {
+            AccountSystemSettingProperties accountSystemSettingProperties = AccountSystemSettingPropertiesBuilder
+                .NewAccountSystemSettingPropertiesBuilder()
+                .WithLoginSessionTimeout(20)
+                .Build();
+
+            Assert.IsNull(accountSystemSettingProperties.ExpiryWarningDays);
+            Assert.IsNull(accountSystemSettingProperties.ExpiryWarningDaysDefault);
+        }
+
+        [Test]
+        public void buildWithExpiryWarningDays()
+        {
+            AccountSystemSettingProperties accountSystemSettingProperties = AccountSystemSettingPropertiesBuilder
+                .NewAccountSystemSettingPropertiesBuilder()
+                .WithExpiryWarningDays(7)
+                .Build();
+
+            Assert.AreEqual(7, accountSystemSettingProperties.ExpiryWarningDays);
+            Assert.IsNull(accountSystemSettingProperties.ExpiryWarningDaysDefault);
+        }
     }
 }
