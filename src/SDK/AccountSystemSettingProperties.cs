@@ -103,8 +103,10 @@ namespace OneSpanSign.Sdk
         /// expiry warning, 1 to 10. 1 means the day before the expiry date. The server refuses a value
         /// outside 1 to 10 with errors.validation.systemSettings.invalid_expiryWarningDays, and refuses
         /// a change when the Organization locks the setting. Null when the server does not send the
-        /// setting; a null is not sent, so a save without it keeps the value. A save that sends the
-        /// <see cref="ExpiryWarningDaysDefault"/> value removes the account's own value, and the
+        /// setting; a null is not sent, so a save without it keeps the value. The server stores the
+        /// value only if it differs from the value that applies, so a save that sends the value that
+        /// applies (for example the value of a GET) stores nothing. If the account has its own value,
+        /// a save that sends the <see cref="ExpiryWarningDaysDefault"/> value removes it, and the
         /// account then follows the default again (outside the Admin Console, an account in an
         /// Organization uses the environment default).
         /// </summary>
