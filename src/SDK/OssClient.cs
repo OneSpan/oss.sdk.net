@@ -687,6 +687,25 @@ namespace OneSpanSign.Sdk
             attachmentRequirementService.UploadAttachment(packageId, attachmentId, files, signerSessionId);
         }
 
+        /// <summary>
+        /// The signer tells the server that they finished uploading their attachments. With the Task Order
+        /// APPROVAL_REQUIRED_BEFORE_SIGNING, it submits the attachment requirements of the signer for the review of
+        /// the sender. With the other Task Orders, it changes no status.
+        /// </summary>
+        public void FinishAttachmentUploads(PackageId packageId, string signerId)
+        {
+            string signerSessionFieldKey = "Finish Attachment uploads on behalf of";
+
+            IDictionary<string, string> signerSessionFields = new Dictionary<string, string>();
+            signerSessionFields.Add(signerSessionFieldKey, signerId);
+            string signerAuthenticationToken =
+                authenticationTokenService.CreateSignerAuthenticationToken(packageId, signerId, signerSessionFields);
+            string signerSessionId =
+                authenticationService.GetSessionIdForSignerAuthenticationToken(signerAuthenticationToken);
+
+            attachmentRequirementService.FinishAttachmentUploads(packageId, signerSessionId);
+        }
+
         public void DeleteAttachmentFile(PackageId packageId, string attachmentId, Int32 fileId, string signerId)
         {
             string signerSessionFieldKey = "Delete Attachment file on behalf of";

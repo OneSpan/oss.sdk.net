@@ -30,6 +30,7 @@ namespace OneSpanSign.Sdk
         private Nullable<bool> defaultTimeBasedExpiry = null;
         private Nullable<Int32> remainingDays = null;
         private Nullable<Int32> maxAttachmentFiles = null;
+        private Nullable<AttachmentFlow> attachmentFlow = null;
         private Nullable<bool> showNseHelp = null;
         private Nullable<bool> showNseOverview = null;
         private Nullable<bool> showNseLogoInIframe = null;
@@ -378,6 +379,17 @@ namespace OneSpanSign.Sdk
             return this;
         }
 
+        /// <summary>
+        /// Sets the Task Order of the package: when signers upload their attachments, and whether the sender must
+        /// accept them before anyone signs. A value other than UPLOAD_AFTER_SIGNING needs the Flexible Attachment Flow
+        /// on the account. DEFAULT: null, the package keeps its stored value, or a new package takes the account default.
+        /// </summary>
+        public DocumentPackageSettingsBuilder WithAttachmentFlow (Nullable<AttachmentFlow> attachmentFlow)
+        {
+            this.attachmentFlow = attachmentFlow;
+            return this;
+        }
+
         public DocumentPackageSettingsBuilder WithIfWorkflow (IntegrationFrameworkWorkflow ifWorkflow)
         {
             integrationFrameworkWorkflows.Add (ifWorkflow);
@@ -424,6 +436,7 @@ namespace OneSpanSign.Sdk
             result.LinkAutoRedirect = linkAutoRedirect;
             result.LinkParameters = linkParameters;
             result.MaxAttachmentFiles = maxAttachmentFiles;
+            result.AttachmentFlow = attachmentFlow;
             result.ShowNseOverview = showNseOverview;
             result.ShowNseLogoInIframe = showNseLogoInIframe;
 
@@ -466,6 +479,7 @@ namespace OneSpanSign.Sdk
 
             maxAuthAttempts = apiPackageSettings.Ceremony.MaxAuthFailsAllowed;
             maxAttachmentFiles = apiPackageSettings.Ceremony.MaxAttachmentFiles;
+            attachmentFlow = AttachmentFlowUtility.FromApiValue (apiPackageSettings.Ceremony.AttachmentFlow);
 
             if (apiPackageSettings.Ceremony.DocumentToolbarOptions != null) {
                 showDocumentToolbarDownloadButton = apiPackageSettings.Ceremony.DocumentToolbarOptions.DownloadButton;

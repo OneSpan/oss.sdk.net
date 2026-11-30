@@ -248,6 +248,27 @@ namespace OneSpanSign.Sdk
             }
         }
 
+        public void FinishAttachmentUploads(PackageId packageId, string signerSessionId)
+        {
+            RestClient client = new RestClient("");
+            string path = new UrlTemplate(baseUrl).UrlFor(UrlTemplate.ATTACHMENT_UPLOADS_COMPLETED_PATH)
+                .Replace("{packageId}", packageId.Id)
+                .Build();
+
+            try
+            {
+                client.Post(path, null, signerSessionId);
+            }
+            catch (OssServerException e)
+            {
+                throw new OssServerException("Could not finish the attachment uploads of the signer. Exception: " + e.Message, e.ServerError, e);
+            }
+            catch (Exception e)
+            {
+                throw new OssException("Could not finish the attachment uploads of the signer. Exception: " + e.Message, e);
+            }
+        }
+
         public void DeletaAttachmentFile(PackageId packageId, string attachmentId, Int32 fileId, string signerSessionId)
         {
             string path = new UrlTemplate(baseUrl).UrlFor (UrlTemplate.ATTACHMENT_FILE_PATH)

@@ -51,6 +51,7 @@ namespace OneSpanSign.Sdk
             result.Files = GetApiAttachmentFiles ();
 			result.AttachmentType = sdkAttachmentRequirement.AttachmentType;
 			result.ExtractionEnabled = sdkAttachmentRequirement.ExtractionEnabled;
+			result.Version = sdkAttachmentRequirement.Version;
 
             if (sdkAttachmentRequirement.Status.Equals(null))
 			{
@@ -87,6 +88,7 @@ namespace OneSpanSign.Sdk
                 result.Files = GetSDKAttachmentFiles ();
 				result.AttachmentType = apiAttachmentRequirement.AttachmentType;
 				result.ExtractionEnabled = apiAttachmentRequirement.ExtractionEnabled.GetValueOrDefault();
+				result.Version = apiAttachmentRequirement.Version;
 
                 return result;
 			}

@@ -32,6 +32,7 @@ namespace OneSpanSign.Sdk
         private Nullable<bool> navigator;
         private Nullable<int> maxAttachmentFiles;
         private Nullable<int> fontSize;
+        private Nullable<AttachmentFlow> attachmentFlow;
         
         private AccountPackageSettingsBuilder()
         {
@@ -320,6 +321,15 @@ namespace OneSpanSign.Sdk
             this.fontSize = value;
             return this;
         }
+        /// <summary>
+        /// Sets the default Task Order of new packages and templates of the account.
+        /// </summary>
+        public AccountPackageSettingsBuilder WithAttachmentFlow(AttachmentFlow value)
+        {
+            this.attachmentFlow = value;
+            return this;
+        }
+
         public AccountPackageSettings Build() {
             AccountPackageSettings result = new AccountPackageSettings();
             
@@ -351,6 +361,7 @@ namespace OneSpanSign.Sdk
             result.Navigator = navigator;
             result.MaxAttachmentFiles = maxAttachmentFiles;
             result.FontSize = fontSize;
+            result.AttachmentFlow = attachmentFlow;
                 
             return result;
         }

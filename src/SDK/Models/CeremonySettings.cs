@@ -246,5 +246,10 @@ namespace OneSpanSign.API
             get; set;
         }
 
+        [JsonProperty ("attachmentFlow")]
+        public string AttachmentFlow {
+            get; set;
+        }
+
     }
 }
