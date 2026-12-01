@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using System.IO;
 using NUnit.Framework;
 using OneSpanSign.Sdk;
@@ -24,6 +26,7 @@ namespace SDK.Examples
         private OssClient ossClient;
         private string signerEmail;
         private string secondSignerEmail;
+        private string webpageUrl;
         private readonly List<PackageId> created = new List<PackageId>();
         private byte[] fileContent;
 
@@ -41,6 +44,7 @@ namespace SDK.Examples
             ossClient = client.OssClient;
             signerEmail = client.email1;
             secondSignerEmail = client.email2;
+            webpageUrl = client.webpageUrl;
             created.Clear();
             fileContent = File.ReadAllBytes(DocumentPath());
         }
@@ -203,6 +207,79 @@ namespace SDK.Examples
         }
 
         [Test]
+        public void TaskOrderIsLockedOnceASignerStarted()
+        {
+            PackageId packageId = Send(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING, REQUIRED);
+            Upload(packageId, REQUIRED);
+            ossClient.ChangePackageStatusToDraft(packageId);
+
+            // An update that does not change the status: the Task Order lock applies.
+            DocumentPackage read = ossClient.GetPackage(packageId);
+            read.Status = null;
+            read.Settings.AttachmentFlow = AttachmentFlow.UPLOAD_AFTER_SIGNING;
+            ExpectError(() => ossClient.UpdatePackage(packageId, read), "error.validation.attachment.taskOrderLocked");
+            Assert.AreEqual(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING, ossClient.GetPackage(packageId).Settings.AttachmentFlow);
+        }
+
+        [Test]
+        public void ASendDoesNotChangeTheTaskOrder()
+        {
+            PackageId packageId = Send(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING, REQUIRED);
+            Upload(packageId, REQUIRED);
+            ossClient.ChangePackageStatusToDraft(packageId);
+
+            DocumentPackage read = ossClient.GetPackage(packageId);
+            read.Status = DocumentPackageStatus.SENT;
+            read.Settings.AttachmentFlow = AttachmentFlow.UPLOAD_AFTER_SIGNING;
+            ossClient.UpdatePackage(packageId, read);
+
+            Assert.AreEqual(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING, ossClient.GetPackage(packageId).Settings.AttachmentFlow);
+        }
+
+        [Test]
+        public void FinishOnAPackageThatIsNoLongerSentIsRefused()
+        {
+            PackageId packageId = Send(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING, REQUIRED);
+            Upload(packageId, REQUIRED);
+            // The signer session is opened while the package is sent; a draft does not open one.
+            string signerSessionId = new AuthenticationClient(webpageUrl).GetSessionIdForSignerAuthenticationToken(
+                ossClient.AuthenticationTokenService.CreateSignerAuthenticationToken(packageId, SIGNER_ID));
+            ossClient.ChangePackageStatusToDraft(packageId);
+
+            ExpectError(() => ossClient.AttachmentRequirementService.FinishAttachmentUploads(packageId, signerSessionId),
+                "error.validation.updateAttachments.notActivePackage");
+            AssertStatus(packageId, REQUIRED, RequirementStatus.INCOMPLETE);
+        }
+
+        [Test]
+        public void UploadsSentTogetherToOneRequirementAreSavedOrRefusedWithAConflict()
+        {
+            PackageId packageId = Send(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING, REQUIRED);
+            string attachmentId = ReadSigner(packageId).GetAttachmentRequirement(REQUIRED).Id;
+            int before = ReadSigner(packageId).GetAttachmentRequirement(REQUIRED).Version.Value;
+
+            List<string> outcomes = Enumerable.Range(0, 4).Select(i => Task.Run(() =>
+            {
+                try
+                {
+                    ossClient.UploadAttachment(packageId, attachmentId, FILE_NAME, fileContent, SIGNER_ID);
+                    return "saved";
+                }
+                catch (OssException e) when (e is OssServerException || e.InnerException is OssServerException)
+                {
+                    OssServerException server = e as OssServerException ?? (OssServerException)e.InnerException;
+                    return server.ServerError.MessageKey;
+                }
+            })).ToList().Select(t => t.Result).ToList();
+
+            int saved = outcomes.Count(o => o == "saved");
+            Assert.AreEqual(outcomes.Count, saved + outcomes.Count(o => o == "error.conflict.resourceConflict"), string.Join(",", outcomes));
+            Assert.IsTrue(saved > 0, string.Join(",", outcomes));
+            // Each saved upload changes the version once.
+            Assert.AreEqual(before + saved, ReadSigner(packageId).GetAttachmentRequirement(REQUIRED).Version.Value);
+        }
+
+        [Test]
         public void SenderCannotSetSubmitted()
         {
             PackageId packageId = Send(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING, REQUIRED);
@@ -275,6 +352,21 @@ namespace SDK.Examples
         {
             PackageId packageId = Send(null, REQUIRED);
             Assert.AreEqual(AttachmentFlow.UPLOAD_AFTER_SIGNING, ossClient.GetPackage(packageId).Settings.AttachmentFlow);
+        }
+
+        // Template
+
+        [Test]
+        public void APackageFromATemplateTakesTheTemplateTaskOrder()
+        {
+            PackageId templateId = ossClient.CreateTemplate(NewPackage(AttachmentFlow.UPLOAD_BEFORE_SIGNING, new[] { REQUIRED }, new string[0]));
+            created.Add(templateId);
+            Assert.AreEqual(AttachmentFlow.UPLOAD_BEFORE_SIGNING, ossClient.GetPackage(templateId).Settings.AttachmentFlow);
+
+            PackageId packageId = ossClient.CreatePackageFromTemplate(templateId, "FlexibleAttachmentFlowScenariosTest from template");
+            created.Add(packageId);
+
+            Assert.AreEqual(AttachmentFlow.UPLOAD_BEFORE_SIGNING, ossClient.GetPackage(packageId).Settings.AttachmentFlow);
         }
 
         // Account default
