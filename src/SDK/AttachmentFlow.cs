@@ -10,7 +10,8 @@ namespace OneSpanSign.Sdk
     {
         /// <summary>Signers sign, then upload their attachments.</summary>
         UPLOAD_AFTER_SIGNING,
-        /// <summary>A signer uploads their required attachments before they can sign.</summary>
+        /// <summary>A signer uploads their required attachments and finishes their uploads before they can sign.
+        /// There is no sender review.</summary>
         UPLOAD_BEFORE_SIGNING,
         /// <summary>Signers upload and submit their attachments, and the sender accepts or rejects each one.
         /// Signing opens when the sender has accepted every required attachment.</summary>

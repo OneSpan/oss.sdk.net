@@ -8,7 +8,8 @@ namespace SDK.Examples
 {
     /// <summary>
     /// The Flexible Attachment Flow with the Task Order UPLOAD_BEFORE_SIGNING: the signer uploads their required
-    /// attachments before they can sign, with no sender review. The account needs the Flexible Attachment Flow on.
+    /// attachments and finishes their uploads before they can sign, with no sender review. The account needs the
+    /// Flexible Attachment Flow on.
     /// </summary>
     public class FlexibleAttachmentFlowUploadBeforeSigningExample : SDKSample
     {
@@ -22,7 +23,7 @@ namespace SDK.Examples
         public readonly string ATTACHMENT_FILE_NAME = "Driver's license.pdf";
 
         public AttachmentFlow? retrievedAttachmentFlow;
-        public RequirementStatus statusAfterUpload;
+        public RequirementStatus statusAfterUpload, statusAfterFinish;
 
         override public void Execute()
         {
@@ -49,11 +50,15 @@ namespace SDK.Examples
             packageId = ossClient.CreateAndSendPackage(documentPackage);
             retrievedAttachmentFlow = ossClient.GetPackage(packageId).Settings.AttachmentFlow;
 
-            // The signer uploads the required attachment, then signs.
+            // The signer uploads the required attachment: it stays INCOMPLETE until they finish their uploads.
             string attachmentId = ossClient.GetPackage(packageId).GetSigner(email1).GetAttachmentRequirement(ATTACHMENT_NAME).Id;
             byte[] file = File.ReadAllBytes(new FileInfo(Directory.GetCurrentDirectory() + "/SampleDocuments/document.pdf").FullName);
             ossClient.UploadAttachment(packageId, attachmentId, ATTACHMENT_FILE_NAME, file, SIGNER_ID);
             statusAfterUpload = ossClient.GetPackage(packageId).GetSigner(email1).GetAttachmentRequirement(ATTACHMENT_NAME).Status;
+
+            // Finishing the uploads completes the attachment and opens signing.
+            ossClient.FinishAttachmentUploads(packageId, SIGNER_ID);
+            statusAfterFinish = ossClient.GetPackage(packageId).GetSigner(email1).GetAttachmentRequirement(ATTACHMENT_NAME).Status;
 
             ossClient.SignDocuments(packageId, SIGNER_ID);
         }

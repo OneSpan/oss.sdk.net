@@ -13,7 +13,8 @@ namespace SDK.Examples
             example.Run();
 
             Assert.AreEqual(AttachmentFlow.UPLOAD_BEFORE_SIGNING, example.retrievedAttachmentFlow);
-            Assert.AreEqual(RequirementStatus.COMPLETE.ToString(), example.statusAfterUpload.ToString());
+            Assert.AreEqual(RequirementStatus.INCOMPLETE.ToString(), example.statusAfterUpload.ToString());
+            Assert.AreEqual(RequirementStatus.COMPLETE.ToString(), example.statusAfterFinish.ToString());
         }
     }
 }
