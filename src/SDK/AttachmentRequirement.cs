@@ -143,11 +143,11 @@ namespace OneSpanSign.Sdk
 				extractionEnabled = value;
 			}
 		}
-    
+
 		/// <summary>
 		/// Changes each time the status or comment of the requirement changes, or a file is uploaded to it or deleted
-		/// from it. An update of the signer sends it back as it was read: if the requirement changed since, and the
-		/// update changes its status or comment, the server refuses the update with 409
+		/// from it. AcceptAttachment, RejectAttachment and UpdateSigner send it back as it was read: if the requirement
+		/// changed since, the server refuses the change of status or comment with 409
 		/// error.conflict.attachments.outdatedDecision. Read the package again and resend.
 		/// </summary>
 		public Nullable<Int32> Version
@@ -163,3 +163,4 @@ namespace OneSpanSign.Sdk
 		}
     }
 }
+

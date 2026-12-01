@@ -372,7 +372,7 @@ namespace OneSpanSign.Sdk
                 fontSize = value;
             }
         }
-    
+
         /// <summary>
         /// The default Task Order of new packages and templates of the account. It is used only while the Flexible
         /// Attachment Flow is on for the account.

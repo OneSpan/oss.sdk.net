@@ -322,7 +322,8 @@ namespace OneSpanSign.Sdk
             return this;
         }
         /// <summary>
-        /// Sets the default Task Order of new packages and templates of the account.
+        /// Sets the default Task Order of new packages and templates of the account. It is used only while the
+        /// Flexible Attachment Flow is on for the account.
         /// </summary>
         public AccountPackageSettingsBuilder WithAttachmentFlow(AttachmentFlow value)
         {
