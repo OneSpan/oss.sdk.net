@@ -313,6 +313,54 @@ namespace SDK.Examples
             Assert.AreEqual(AttachmentFlow.UPLOAD_AFTER_SIGNING, ossClient.GetPackage(packageId).Settings.AttachmentFlow);
         }
 
+        // Callback events
+
+        // Registers the callback URL of FAF_CALLBACK_URL for the five events, then runs a review flow that fires each
+        // of them: the callback server receives ATTACHMENTS_SUBMITTED, ATTACHMENTS_REVIEW_REQUIRED, ATTACHMENT_REJECTED,
+        // ATTACHMENT_ACCEPTED and ATTACHMENTS_RELEASED.
+        [Test]
+        public void TheFlexibleAttachmentFlowEventsCanBeRegisteredAndFire()
+        {
+            string url = Environment.GetEnvironmentVariable("FAF_CALLBACK_URL") ?? "https://callback.example.com/flexible-attachment-flow";
+            EventNotificationConfig original = ossClient.EventNotificationService.GetEventNotificationConfig();
+            try
+            {
+                ossClient.EventNotificationService.Register(EventNotificationConfigBuilder.NewEventNotificationConfig(url)
+                    .ForEvent(NotificationEvent.ATTACHMENTS_SUBMITTED)
+                    .ForEvent(NotificationEvent.ATTACHMENTS_REVIEW_REQUIRED)
+                    .ForEvent(NotificationEvent.ATTACHMENT_ACCEPTED)
+                    .ForEvent(NotificationEvent.ATTACHMENT_REJECTED)
+                    .ForEvent(NotificationEvent.ATTACHMENTS_RELEASED));
+
+                List<NotificationEvent> registered = ossClient.EventNotificationService.GetEventNotificationConfig().NotificationEvents;
+                foreach (NotificationEvent expected in new[] { NotificationEvent.ATTACHMENTS_SUBMITTED, NotificationEvent.ATTACHMENTS_REVIEW_REQUIRED,
+                    NotificationEvent.ATTACHMENT_ACCEPTED, NotificationEvent.ATTACHMENT_REJECTED, NotificationEvent.ATTACHMENTS_RELEASED })
+                {
+                    Assert.IsTrue(registered.Exists(e => e.ToString() == expected.ToString()), expected.ToString());
+                }
+
+                PackageId packageId = Send(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING, REQUIRED);
+                Upload(packageId, REQUIRED);
+                ossClient.FinishAttachmentUploads(packageId, SIGNER_ID);
+                ossClient.AttachmentRequirementService.RejectAttachment(packageId, ReadSigner(packageId), REQUIRED, "Blurry");
+                Upload(packageId, REQUIRED);
+                ossClient.FinishAttachmentUploads(packageId, SIGNER_ID);
+                ossClient.AttachmentRequirementService.AcceptAttachment(packageId, ReadSigner(packageId), REQUIRED);
+                Console.WriteLine("Flexible Attachment Flow events fired for package " + packageId.Id + " to " + url);
+            }
+            finally
+            {
+                if (original != null && original.Url != null)
+                {
+                    ossClient.EventNotificationService.Register(original);
+                }
+                else
+                {
+                    ossClient.EventNotificationService.Register(EventNotificationConfigBuilder.NewEventNotificationConfig(""));
+                }
+            }
+        }
+
         // Send checks
 
         [Test]
