@@ -409,11 +409,17 @@ namespace SDK.Examples
 
         // Registers the callback URL of FAF_CALLBACK_URL for the five events, then runs a review flow that fires each
         // of them: the callback server receives ATTACHMENTS_SUBMITTED, ATTACHMENTS_REVIEW_REQUIRED, ATTACHMENT_REJECTED,
-        // ATTACHMENT_ACCEPTED and ATTACHMENTS_RELEASED.
+        // ATTACHMENT_ACCEPTED and ATTACHMENTS_RELEASED. Skipped when FAF_CALLBACK_URL is not set. Where the notification
+        // service handles callbacks, the account needs the release flags saveCallbackConfigToNotificationService and
+        // newNotificationService off.
         [Test]
         public void TheFlexibleAttachmentFlowEventsCanBeRegisteredAndFire()
         {
-            string url = Environment.GetEnvironmentVariable("FAF_CALLBACK_URL") ?? "https://callback.example.com/flexible-attachment-flow";
+            string url = Environment.GetEnvironmentVariable("FAF_CALLBACK_URL");
+            if (string.IsNullOrEmpty(url))
+            {
+                Assert.Ignore("FAF_CALLBACK_URL is not set");
+            }
             EventNotificationConfig original = ossClient.EventNotificationService.GetEventNotificationConfig();
             try
             {
