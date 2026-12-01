@@ -128,8 +128,9 @@ namespace OneSpanSign.Sdk
         /// <summary>
         /// The signer tells the server that they finished uploading their attachments. With the Task Order
         /// APPROVAL_REQUIRED_BEFORE_SIGNING, a required requirement that is INCOMPLETE becomes SUBMITTED, and an
-        /// optional requirement that is INCOMPLETE or REJECTED becomes COMPLETE. With the other Task Orders, it
-        /// changes no status.
+        /// optional requirement that is INCOMPLETE or REJECTED becomes COMPLETE. With UPLOAD_BEFORE_SIGNING, a
+        /// required requirement that is INCOMPLETE and an optional requirement that is INCOMPLETE or REJECTED become
+        /// COMPLETE. With UPLOAD_AFTER_SIGNING, it changes no status.
         /// </summary>
         public void FinishAttachmentUploads(PackageId packageId, string signerSessionId)
         {
