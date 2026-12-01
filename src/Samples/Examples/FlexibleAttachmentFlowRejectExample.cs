@@ -18,7 +18,8 @@ namespace SDK.Examples
         public const string REASON = "Older than 3 months";
 
         public RequirementStatus passportAfterReview, proofAfterReview, proofAfterNewUpload, proofAfterSecondFinish, proofAfterAccept;
-        public string rejectReason, errorFinishBeforeNewFile, errorUploadToAccepted, errorSignBeforeRelease, errorSignAfterRelease;
+        public string rejectReason, errorFinishBeforeNewFile, errorUploadToAccepted, errorDeleteFromAccepted, errorDeleteFromRejected,
+            errorSignBeforeRelease, errorSignAfterRelease;
 
         public static void Main(string[] args)
         {
@@ -43,6 +44,9 @@ namespace SDK.Examples
             // The signer cannot submit again before uploading a new file, and cannot change the accepted attachment.
             errorFinishBeforeNewFile = ErrorOf(() => ossClient.FinishAttachmentUploads(packageId, SIGNER_ID));
             errorUploadToAccepted = ErrorOf(() => Upload(packageId, email1, SIGNER_ID, PASSPORT));
+            errorDeleteFromAccepted = ErrorOf(() => DeleteFirstFile(PASSPORT));
+            // The signer can remove the file of the rejected attachment.
+            errorDeleteFromRejected = ErrorOf(() => DeleteFirstFile(PROOF_OF_ADDRESS));
 
             Upload(packageId, email1, SIGNER_ID, PROOF_OF_ADDRESS);
             proofAfterNewUpload = Status(packageId, email1, PROOF_OF_ADDRESS);
@@ -54,6 +58,12 @@ namespace SDK.Examples
             ossClient.AttachmentRequirementService.AcceptAttachment(packageId, ReadSigner(packageId, email1), PROOF_OF_ADDRESS);
             proofAfterAccept = Status(packageId, email1, PROOF_OF_ADDRESS);
             errorSignAfterRelease = ErrorOf(() => ossClient.SignDocuments(packageId, SIGNER_ID));
+        }
+
+        private void DeleteFirstFile(string attachmentName)
+        {
+            AttachmentRequirement attachment = ReadSigner(packageId, email1).GetAttachmentRequirement(attachmentName);
+            ossClient.DeleteAttachmentFile(packageId, attachment.Id, attachment.Files[0].Id, SIGNER_ID);
         }
     }
 }

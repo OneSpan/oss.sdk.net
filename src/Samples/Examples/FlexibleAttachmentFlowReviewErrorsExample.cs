@@ -9,15 +9,15 @@ namespace SDK.Examples
     /// <summary>
     /// The errors of the review flow (APPROVAL_REQUIRED_BEFORE_SIGNING): finishing without a file, the sender setting
     /// SUBMITTED, a decision on an attachment that changed since it was read (send back the version you read), and a
-    /// rejection once signing is open.
+    /// rejection once signing is open. Finishing the uploads in a session that is not a signer's changes nothing.
     /// </summary>
     public class FlexibleAttachmentFlowReviewErrorsExample : FlexibleAttachmentFlowSample
     {
         public const string SIGNER_ID = "signerId";
         public const string PASSPORT = "Passport";
 
-        public string errorFinishWithoutFile, errorSenderSetsSubmitted, errorOutdatedDecision, errorRejectAfterRelease;
-        public RequirementStatus afterOutdatedDecision, afterRejectAfterRelease;
+        public string errorFinishWithoutFile, errorFinishBySender, errorSenderSetsSubmitted, errorOutdatedDecision, errorRejectAfterRelease;
+        public RequirementStatus afterFinishBySender, afterOutdatedDecision, afterRejectAfterRelease;
 
         public static void Main(string[] args)
         {
@@ -31,6 +31,11 @@ namespace SDK.Examples
             errorFinishWithoutFile = ErrorOf(() => ossClient.FinishAttachmentUploads(packageId, SIGNER_ID));
 
             Upload(packageId, email1, SIGNER_ID, PASSPORT);
+            // The sender's session has no attachment to submit: the call succeeds and changes nothing.
+            string senderSessionId = new AuthenticationClient(webpageUrl).GetSessionIdForSenderAuthenticationToken(
+                ossClient.AuthenticationTokenService.CreateSenderAuthenticationToken(packageId));
+            errorFinishBySender = ErrorOf(() => ossClient.AttachmentRequirementService.FinishAttachmentUploads(packageId, senderSessionId));
+            afterFinishBySender = Status(packageId, email1, PASSPORT);
             // Only the signer submits, by finishing their uploads.
             Signer submitting = ReadSigner(packageId, email1);
             submitting.GetAttachmentRequirement(PASSPORT).Status = RequirementStatus.SUBMITTED;

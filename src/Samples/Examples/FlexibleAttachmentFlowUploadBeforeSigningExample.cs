@@ -9,7 +9,7 @@ namespace SDK.Examples
     /// <summary>
     /// With UPLOAD_BEFORE_SIGNING, the signer uploads their required attachments before they can sign. There is no sender
     /// review: an upload completes the attachment. A rejected attachment blocks signing until the signer uploads a new
-    /// file.
+    /// file. With this Task Order the sender can also set the status of an attachment, as with UPLOAD_AFTER_SIGNING.
     /// </summary>
     public class FlexibleAttachmentFlowUploadBeforeSigningExample : FlexibleAttachmentFlowSample
     {
@@ -18,7 +18,8 @@ namespace SDK.Examples
         public const string REFERENCE_LETTER = "Reference letter";
 
         public AttachmentFlow? retrievedAttachmentFlow;
-        public RequirementStatus requiredAfterUpload, requiredAfterFinish, optionalAfterFinish, requiredAfterReject, requiredAfterNewUpload;
+        public RequirementStatus requiredAfterUpload, requiredAfterFinish, optionalAfterFinish, requiredAfterReject, requiredAfterSenderAccept,
+            requiredAfterNewUpload;
         public string errorSignBeforeUpload, errorSignAfterReject, errorSignAfterNewUpload;
 
         public static void Main(string[] args)
@@ -45,6 +46,11 @@ namespace SDK.Examples
             ossClient.AttachmentRequirementService.RejectAttachment(packageId, ReadSigner(packageId, email1), PASSPORT, "Expired");
             requiredAfterReject = Status(packageId, email1, PASSPORT);
             errorSignAfterReject = ErrorOf(() => ossClient.SignDocuments(packageId, SIGNER_ID));
+
+            // The sender can accept the attachment again, then reject it.
+            ossClient.AttachmentRequirementService.AcceptAttachment(packageId, ReadSigner(packageId, email1), PASSPORT);
+            requiredAfterSenderAccept = Status(packageId, email1, PASSPORT);
+            ossClient.AttachmentRequirementService.RejectAttachment(packageId, ReadSigner(packageId, email1), PASSPORT, "Expired");
 
             Upload(packageId, email1, SIGNER_ID, PASSPORT);
             requiredAfterNewUpload = Status(packageId, email1, PASSPORT);

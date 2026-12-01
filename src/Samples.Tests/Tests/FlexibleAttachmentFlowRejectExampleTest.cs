@@ -18,6 +18,8 @@ namespace SDK.Examples
             Assert.AreEqual(FlexibleAttachmentFlowRejectExample.REASON, example.rejectReason);
             Assert.AreEqual("error.validation.attachments.rejectedNotReplaced", example.errorFinishBeforeNewFile);
             Assert.AreEqual("error.validation.attachments.lockedAfterSubmission", example.errorUploadToAccepted);
+            Assert.AreEqual("error.validation.attachments.lockedAfterSubmission", example.errorDeleteFromAccepted);
+            Assert.IsNull(example.errorDeleteFromRejected);
             Assert.AreEqual(RequirementStatus.INCOMPLETE.ToString(), example.proofAfterNewUpload.ToString());
             Assert.AreEqual(RequirementStatus.SUBMITTED.ToString(), example.proofAfterSecondFinish.ToString());
             Assert.AreEqual("error.validation.signing.attachmentsNotReleased", example.errorSignBeforeRelease);
