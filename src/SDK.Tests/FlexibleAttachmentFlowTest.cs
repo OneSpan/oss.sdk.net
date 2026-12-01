@@ -139,16 +139,5 @@ namespace SDK.Tests
             Assert.IsNull(sent.Version);
             StringAssert.DoesNotContain("version", JsonConvert.SerializeObject(sent, ClientSettings));
         }
-
-        [Test]
-        public void TheFlexibleAttachmentFlowEventsAreNotificationEvents()
-        {
-            string[] events = { "ATTACHMENTS_SUBMITTED", "ATTACHMENTS_REVIEW_REQUIRED", "ATTACHMENT_ACCEPTED",
-                "ATTACHMENT_REJECTED", "ATTACHMENTS_RELEASED" };
-            foreach (string name in events)
-            {
-                Assert.AreEqual(name, NotificationEvent.valueOf(name).getApiValue());
-            }
-        }
     }
 }

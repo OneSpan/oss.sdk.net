@@ -29,11 +29,6 @@ namespace OneSpanSign.Sdk
         public static NotificationEvent PACKAGE_ARCHIVE = new NotificationEvent("PACKAGE_ARCHIVE", "PACKAGE_ARCHIVE", 18);
         public static NotificationEvent TEMPLATE_CREATE = new NotificationEvent("TEMPLATE_CREATE", "TEMPLATE_CREATE", 19);
         public static NotificationEvent DOCUMENT_VIEWED = new NotificationEvent("DOCUMENT_VIEWED", "DOCUMENT_VIEWED", 20);
-        public static NotificationEvent ATTACHMENTS_SUBMITTED = new NotificationEvent("ATTACHMENTS_SUBMITTED", "ATTACHMENTS_SUBMITTED", 21);
-        public static NotificationEvent ATTACHMENTS_REVIEW_REQUIRED = new NotificationEvent("ATTACHMENTS_REVIEW_REQUIRED", "ATTACHMENTS_REVIEW_REQUIRED", 22);
-        public static NotificationEvent ATTACHMENT_ACCEPTED = new NotificationEvent("ATTACHMENT_ACCEPTED", "ATTACHMENT_ACCEPTED", 23);
-        public static NotificationEvent ATTACHMENT_REJECTED = new NotificationEvent("ATTACHMENT_REJECTED", "ATTACHMENT_REJECTED", 24);
-        public static NotificationEvent ATTACHMENTS_RELEASED = new NotificationEvent("ATTACHMENTS_RELEASED", "ATTACHMENTS_RELEASED", 25);
 
         private static Dictionary<string,NotificationEvent> allNotificationEvents = new Dictionary<string,NotificationEvent>();
 
@@ -59,11 +54,6 @@ namespace OneSpanSign.Sdk
             allNotificationEvents.Add(SIGNER_LOCKED.getApiValue(), SIGNER_LOCKED);
             allNotificationEvents.Add(PACKAGE_ARCHIVE.getApiValue(), PACKAGE_ARCHIVE);
             allNotificationEvents.Add(TEMPLATE_CREATE.getApiValue(), TEMPLATE_CREATE);
-            allNotificationEvents.Add(ATTACHMENTS_SUBMITTED.getApiValue(), ATTACHMENTS_SUBMITTED);
-            allNotificationEvents.Add(ATTACHMENTS_REVIEW_REQUIRED.getApiValue(), ATTACHMENTS_REVIEW_REQUIRED);
-            allNotificationEvents.Add(ATTACHMENT_ACCEPTED.getApiValue(), ATTACHMENT_ACCEPTED);
-            allNotificationEvents.Add(ATTACHMENT_REJECTED.getApiValue(), ATTACHMENT_REJECTED);
-            allNotificationEvents.Add(ATTACHMENTS_RELEASED.getApiValue(), ATTACHMENTS_RELEASED);
         }
 
         private NotificationEvent(string apiValue, string sdkValue, int index):base(apiValue,sdkValue,index) 
