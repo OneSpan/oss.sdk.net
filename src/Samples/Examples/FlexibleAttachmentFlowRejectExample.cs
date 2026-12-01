@@ -1,69 +1,75 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using System.IO;
 using OneSpanSign.Sdk;
 using OneSpanSign.Sdk.Builder;
 
 namespace SDK.Examples
 {
     /// <summary>
-    /// With APPROVAL_REQUIRED_BEFORE_SIGNING, the sender rejects an attachment with a reason; the signer uploads a new
-    /// file and submits it again, and the sender accepts it. The accepted attachment stays locked.
+    /// The Flexible Attachment Flow with the Task Order APPROVAL_REQUIRED_BEFORE_SIGNING: the sender rejects an
+    /// attachment with a reason, the signer uploads a new file and finishes their uploads again, and the sender accepts
+    /// it. The account needs the Flexible Attachment Flow on.
     /// </summary>
-    public class FlexibleAttachmentFlowRejectExample : FlexibleAttachmentFlowSample
+    public class FlexibleAttachmentFlowRejectExample : SDKSample
     {
-        public const string SIGNER_ID = "signerId";
-        public const string PASSPORT = "Passport";
-        public const string PROOF_OF_ADDRESS = "Proof of address";
-        public const string REASON = "Older than 3 months";
-
-        public RequirementStatus passportAfterReview, proofAfterReview, proofAfterNewUpload, proofAfterSecondFinish, proofAfterAccept;
-        public string rejectReason, errorFinishBeforeNewFile, errorUploadToAccepted, errorDeleteFromAccepted, errorDeleteFromRejected,
-            errorSignBeforeRelease, errorSignAfterRelease;
-
         public static void Main(string[] args)
         {
             new FlexibleAttachmentFlowRejectExample().Run();
         }
 
+        public readonly string SIGNER_ID = "signerId";
+        public readonly string ATTACHMENT_NAME = "Proof of address";
+        public readonly string ATTACHMENT_FILE_NAME = "Proof of address.pdf";
+        public const string REJECTION_REASON = "The document is older than 3 months.";
+
+        public RequirementStatus statusAfterReject, statusAfterNewUpload, statusAfterSecondFinish, statusAfterAccept;
+        public string senderComment;
+
         override public void Execute()
         {
-            packageId = ossClient.CreateAndSendPackage(NewPackage(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING,
-                NewSigner(email1, SIGNER_ID, RequiredAttachment(PASSPORT), RequiredAttachment(PROOF_OF_ADDRESS))));
-            Upload(packageId, email1, SIGNER_ID, PASSPORT);
-            Upload(packageId, email1, SIGNER_ID, PROOF_OF_ADDRESS);
+            Signer signer = SignerBuilder.NewSignerWithEmail(email1)
+                .WithFirstName("John")
+                .WithLastName("Smith")
+                .WithCustomId(SIGNER_ID)
+                .WithAttachmentRequirement(AttachmentRequirementBuilder.NewAttachmentRequirementWithName(ATTACHMENT_NAME)
+                    .WithDescription("Please upload a proof of address from the last 3 months.")
+                    .IsRequiredAttachment()
+                    .Build())
+                .Build();
+
+            DocumentPackage documentPackage = PackageBuilder.NewPackageNamed(PackageName)
+                .WithSettings(DocumentPackageSettingsBuilder.NewDocumentPackageSettings()
+                    .WithAttachmentFlow(AttachmentFlow.APPROVAL_REQUIRED_BEFORE_SIGNING))
+                .WithSigner(signer)
+                .WithDocument(DocumentBuilder.NewDocumentNamed("test document")
+                    .FromStream(fileStream1, DocumentType.PDF)
+                    .WithSignature(SignatureBuilder.SignatureFor(email1).Build())
+                    .Build())
+                .Build();
+
+            packageId = ossClient.CreateAndSendPackage(documentPackage);
+            string attachmentId = ossClient.GetPackage(packageId).GetSigner(email1).GetAttachmentRequirement(ATTACHMENT_NAME).Id;
+            byte[] file = File.ReadAllBytes(new FileInfo(Directory.GetCurrentDirectory() + "/SampleDocuments/document.pdf").FullName);
+
+            ossClient.UploadAttachment(packageId, attachmentId, ATTACHMENT_FILE_NAME, file, SIGNER_ID);
             ossClient.FinishAttachmentUploads(packageId, SIGNER_ID);
 
-            // The sender accepts one attachment and rejects the other, with the reason the signer sees.
-            ossClient.AttachmentRequirementService.AcceptAttachment(packageId, ReadSigner(packageId, email1), PASSPORT);
-            ossClient.AttachmentRequirementService.RejectAttachment(packageId, ReadSigner(packageId, email1), PROOF_OF_ADDRESS, REASON);
-            passportAfterReview = Status(packageId, email1, PASSPORT);
-            proofAfterReview = Status(packageId, email1, PROOF_OF_ADDRESS);
-            rejectReason = ReadSigner(packageId, email1).GetAttachmentRequirement(PROOF_OF_ADDRESS).SenderComment;
+            // The sender rejects the attachment, with the reason the signer sees.
+            ossClient.AttachmentRequirementService.RejectAttachment(packageId, ossClient.GetPackage(packageId).GetSigner(email1),
+                ATTACHMENT_NAME, REJECTION_REASON);
+            Signer signerAfterReject = ossClient.GetPackage(packageId).GetSigner(email1);
+            statusAfterReject = signerAfterReject.GetAttachmentRequirement(ATTACHMENT_NAME).Status;
+            senderComment = signerAfterReject.GetAttachmentRequirement(ATTACHMENT_NAME).SenderComment;
 
-            // The signer cannot submit again before uploading a new file, and cannot change the accepted attachment.
-            errorFinishBeforeNewFile = ErrorOf(() => ossClient.FinishAttachmentUploads(packageId, SIGNER_ID));
-            errorUploadToAccepted = ErrorOf(() => Upload(packageId, email1, SIGNER_ID, PASSPORT));
-            errorDeleteFromAccepted = ErrorOf(() => DeleteFirstFile(PASSPORT));
-            // The signer can remove the file of the rejected attachment.
-            errorDeleteFromRejected = ErrorOf(() => DeleteFirstFile(PROOF_OF_ADDRESS));
-
-            Upload(packageId, email1, SIGNER_ID, PROOF_OF_ADDRESS);
-            proofAfterNewUpload = Status(packageId, email1, PROOF_OF_ADDRESS);
+            // The signer uploads a new file, which sets the requirement back to INCOMPLETE, and finishes again.
+            ossClient.UploadAttachment(packageId, attachmentId, ATTACHMENT_FILE_NAME, file, SIGNER_ID);
+            statusAfterNewUpload = ossClient.GetPackage(packageId).GetSigner(email1).GetAttachmentRequirement(ATTACHMENT_NAME).Status;
             ossClient.FinishAttachmentUploads(packageId, SIGNER_ID);
-            proofAfterSecondFinish = Status(packageId, email1, PROOF_OF_ADDRESS);
-            errorSignBeforeRelease = ErrorOf(() => ossClient.SignDocuments(packageId, SIGNER_ID));
+            statusAfterSecondFinish = ossClient.GetPackage(packageId).GetSigner(email1).GetAttachmentRequirement(ATTACHMENT_NAME).Status;
 
-            // Accepting the last required attachment opens signing.
-            ossClient.AttachmentRequirementService.AcceptAttachment(packageId, ReadSigner(packageId, email1), PROOF_OF_ADDRESS);
-            proofAfterAccept = Status(packageId, email1, PROOF_OF_ADDRESS);
-            errorSignAfterRelease = ErrorOf(() => ossClient.SignDocuments(packageId, SIGNER_ID));
-        }
-
-        private void DeleteFirstFile(string attachmentName)
-        {
-            AttachmentRequirement attachment = ReadSigner(packageId, email1).GetAttachmentRequirement(attachmentName);
-            ossClient.DeleteAttachmentFile(packageId, attachment.Id, attachment.Files[0].Id, SIGNER_ID);
+            ossClient.AttachmentRequirementService.AcceptAttachment(packageId, ossClient.GetPackage(packageId).GetSigner(email1), ATTACHMENT_NAME);
+            statusAfterAccept = ossClient.GetPackage(packageId).GetSigner(email1).GetAttachmentRequirement(ATTACHMENT_NAME).Status;
         }
     }
 }

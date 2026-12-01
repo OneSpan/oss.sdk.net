@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using System.IO;
 using OneSpanSign.Sdk;
 using OneSpanSign.Sdk.Builder;
 
@@ -8,19 +8,16 @@ namespace SDK.Examples
 {
     /// <summary>
     /// The account default Task Order: a new package that sets none takes it. The example sets the default back to
-    /// UPLOAD_AFTER_SIGNING at the end.
+    /// UPLOAD_AFTER_SIGNING at the end. The account needs the Flexible Attachment Flow on.
     /// </summary>
-    public class FlexibleAttachmentFlowAccountDefaultExample : FlexibleAttachmentFlowSample
+    public class FlexibleAttachmentFlowAccountDefaultExample : SDKSample
     {
-        public const string SIGNER_ID = "signerId";
-        public const string PASSPORT = "Passport";
-
-        public AttachmentFlow? accountDefault, retrievedAttachmentFlow;
-
         public static void Main(string[] args)
         {
             new FlexibleAttachmentFlowAccountDefaultExample().Run();
         }
+
+        public AttachmentFlow? accountDefault, retrievedAttachmentFlow;
 
         override public void Execute()
         {
@@ -30,7 +27,22 @@ namespace SDK.Examples
             try
             {
                 accountDefault = ossClient.AccountConfigService.GetAccountPackageSettings().AttachmentFlow;
-                packageId = ossClient.CreateAndSendPackage(NewPackage(null, NewSigner(email1, SIGNER_ID, RequiredAttachment(PASSPORT))));
+
+                // The package does not set a Task Order.
+                DocumentPackage documentPackage = PackageBuilder.NewPackageNamed(PackageName)
+                    .WithSigner(SignerBuilder.NewSignerWithEmail(email1)
+                        .WithFirstName("John")
+                        .WithLastName("Smith")
+                        .WithAttachmentRequirement(AttachmentRequirementBuilder.NewAttachmentRequirementWithName("Driver's license")
+                            .WithDescription("Please upload a scanned copy of your driver's license.")
+                            .IsRequiredAttachment()
+                            .Build()))
+                    .WithDocument(DocumentBuilder.NewDocumentNamed("test document")
+                        .FromStream(fileStream1, DocumentType.PDF)
+                        .WithSignature(SignatureBuilder.SignatureFor(email1).Build())
+                        .Build())
+                    .Build();
+                packageId = ossClient.CreatePackage(documentPackage);
                 retrievedAttachmentFlow = ossClient.GetPackage(packageId).Settings.AttachmentFlow;
             }
             finally

@@ -1,9 +1,12 @@
-using System.Linq;
 using NUnit.Framework;
 using OneSpanSign.Sdk;
 
 namespace SDK.Examples
 {
+    /// <summary>
+    /// Needs a callback server (FAF_CALLBACK_URL), and is skipped without one. The callback server receives the five
+    /// events.
+    /// </summary>
     [TestFixture]
     public class FlexibleAttachmentFlowCallbackExampleTest
     {
@@ -11,8 +14,6 @@ namespace SDK.Examples
         public void VerifyResult()
         {
             FlexibleAttachmentFlowCallbackExample example = new FlexibleAttachmentFlowCallbackExample();
-            // Needs a callback server, and is skipped without one. Where the notification service handles callbacks, the
-            // account needs the release flags saveCallbackConfigToNotificationService and newNotificationService off.
             if (string.IsNullOrEmpty(example.callbackUrl))
             {
                 Assert.Ignore("FAF_CALLBACK_URL is not set");
