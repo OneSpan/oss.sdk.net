@@ -29,6 +29,57 @@ namespace SDK.Tests
 		}
 
 		[Test]
+		public void SignerEmailCannotBeNull()
+		{
+            Assert.Throws<OssException>(() => SignerBuilder.NewSignerWithEmail (null));
+		}
+
+		[Test]
+		public void BuildsRegularSignerWithEmptyEmail()
+		{
+			Signer signer = SignerBuilder.NewSignerWithEmail("")
+				.WithCustomId("signerWithoutEmail")
+				.WithFirstName("John")
+				.WithLastName("Smith")
+				.Build();
+
+			Assert.AreEqual("", signer.Email);
+			Assert.AreEqual("signerWithoutEmail", signer.Id);
+			Assert.AreEqual("John", signer.FirstName);
+			Assert.AreEqual("Smith", signer.LastName);
+			Assert.IsFalse(signer.IsPlaceholderSigner(), "A signer without email must not be a placeholder");
+			Assert.IsFalse(signer.IsGroupSigner(), "A signer without email must not be a group signer");
+		}
+
+		[Test]
+		public void BuildsSignerWithoutEmailWithEmptyEmail()
+		{
+			Signer signer = SignerBuilder.NewSignerWithoutEmail().WithFirstName("John").WithLastName("Smith").Build();
+
+			Assert.AreEqual("", signer.Email);
+			Assert.IsNull(signer.Id);
+			Assert.AreEqual("John", signer.FirstName);
+			Assert.AreEqual("Smith", signer.LastName);
+			Assert.IsFalse(signer.IsPlaceholderSigner(), "A signer without email must not be a placeholder");
+		}
+
+		[Test]
+		public void BuildsSignerWithoutEmailWithEmptyEmailAndCustomId()
+		{
+			Signer signer = SignerBuilder.NewSignerWithoutEmail().WithCustomId("signer1").WithFirstName("John").WithLastName("Smith").Build();
+
+			Assert.AreEqual("", signer.Email);
+			Assert.AreEqual("signer1", signer.Id);
+		}
+
+		[Test]
+		public void SignerWithEmptyEmailStillRequiresFirstAndLastName()
+		{
+            Assert.Throws<OssException>(() => SignerBuilder.NewSignerWithEmail ("").WithLastName ("Smith").Build ());
+            Assert.Throws<OssException>(() => SignerBuilder.NewSignerWithEmail ("").WithFirstName ("John").Build ());
+		}
+
+		[Test]
 		public void SignerFirstNameCannotBeEmpty()
 		{
             Assert.Throws<OssException>(() => SignerBuilder.NewSignerWithEmail ("billy@bob.com").WithFirstName (" ").WithLastName ("Bob").Build ());

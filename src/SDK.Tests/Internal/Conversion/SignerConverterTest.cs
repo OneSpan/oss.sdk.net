@@ -299,6 +299,80 @@ namespace SDK.Tests
 			return apiRole;
 		}
 
+		// The backend returns "email": "" when the optionalSignerEmail account feature is ON.
+		[Test()]
+		public void ConvertAPIRoleWithEmptyEmailToSDK()
+		{
+			apiRole = DeserializeRole(SignerRoleJsonWithoutEmail("{\"primary\":[\"EMAIL\"]}"));
+
+			sdkSigner1 = new SignerConverter(apiRole).ToSDKSigner();
+
+			Assert.IsNotNull(sdkSigner1, "Signer was not read");
+			Assert.AreEqual("", sdkSigner1.Email, "Email was not read as empty");
+			Assert.AreEqual("John", sdkSigner1.FirstName, "First name was not correctly set");
+			Assert.AreEqual("Smith", sdkSigner1.LastName, "Last name was not correctly set");
+			Assert.AreEqual("Acme Inc.", sdkSigner1.Company, "Company was not correctly set");
+			Assert.AreEqual("Manager", sdkSigner1.Title, "Title was not correctly set");
+			Assert.AreEqual("fr", sdkSigner1.Language, "Language was not correctly set");
+			Assert.AreEqual("signerWithoutEmail", sdkSigner1.Id, "Signer ID was not correctly set");
+			Assert.AreEqual(2, sdkSigner1.SigningOrder, "Signing order was not correctly set");
+			Assert.IsTrue(sdkSigner1.CanChangeSigner, "Can change signer flag was not correctly set");
+			Assert.IsTrue(sdkSigner1.Locked, "Locked flag was not correctly set");
+			Assert.AreEqual("Please sign.", sdkSigner1.Message, "Email message was not correctly set");
+			Assert.IsTrue(sdkSigner1.DeliverSignedDocumentsByEmail, "Deliver by email was not correctly set");
+			Assert.IsFalse(sdkSigner1.CarbonCopyRecipient, "Carbon copy flag was not correctly set");
+			Assert.IsFalse(sdkSigner1.IsPlaceholderSigner(), "Signer without email must not be read as a placeholder");
+			CollectionAssert.AreEquivalent(new[] { OneSpanSign.Sdk.NotificationMethod.EMAIL }, sdkSigner1.NotificationMethods.Primary,
+				"Notification methods were not correctly set");
+		}
+
+		[Test()]
+		public void ConvertAPIRoleWithEmptyPrimaryNotificationMethodsToSDK()
+		{
+			apiRole = DeserializeRole(SignerRoleJsonWithoutEmail("{\"primary\":[]}"));
+
+			sdkSigner1 = new SignerConverter(apiRole).ToSDKSigner();
+
+			Assert.IsNotNull(sdkSigner1, "Signer was not read");
+			Assert.AreEqual("", sdkSigner1.Email, "Email was not read as empty");
+			Assert.IsNotNull(sdkSigner1.NotificationMethods, "Notification methods were not read");
+			CollectionAssert.AreEquivalent(new[] { OneSpanSign.Sdk.NotificationMethod.EMAIL }, sdkSigner1.NotificationMethods.Primary,
+				"Empty notification selection was not read as EMAIL");
+		}
+
+		private static OneSpanSign.API.Role DeserializeRole(string json)
+		{
+			return Newtonsoft.Json.JsonConvert.DeserializeObject<OneSpanSign.API.Role>(json,
+				new Newtonsoft.Json.JsonSerializerSettings { NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore });
+		}
+
+		private static string SignerRoleJsonWithoutEmail(string notificationMethodsJson)
+		{
+			return "{"
+				+ "\"id\":\"signerWithoutEmail\","
+				+ "\"name\":\"signerWithoutEmail\","
+				+ "\"type\":\"SIGNER\","
+				+ "\"index\":2,"
+				+ "\"reassign\":true,"
+				+ "\"locked\":true,"
+				+ "\"emailMessage\":{\"content\":\"Please sign.\"},"
+				+ "\"attachmentRequirements\":[],"
+				+ "\"signers\":[{"
+				+ "\"id\":\"signerWithoutEmail\","
+				+ "\"email\":\"\","
+				+ "\"firstName\":\"John\","
+				+ "\"lastName\":\"Smith\","
+				+ "\"company\":\"Acme Inc.\","
+				+ "\"title\":\"Manager\","
+				+ "\"language\":\"fr\","
+				+ "\"phone\":\"\","
+				+ "\"delivery\":{\"email\":true,\"download\":true,\"provider\":false},"
+				+ "\"auth\":{\"scheme\":\"NONE\",\"challenges\":[]},"
+				+ "\"notificationMethods\":" + notificationMethodsJson
+				+ "}]"
+				+ "}";
+		}
+
 	}
 }
 

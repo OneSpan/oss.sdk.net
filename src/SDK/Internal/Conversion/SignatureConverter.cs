@@ -52,6 +52,11 @@ namespace OneSpanSign.Sdk
                     {
                         signatureBuilder = SignatureBuilder.SignatureFor(new GroupId(role.Signers[0].Group.Id));
                     }
+                    else if (string.IsNullOrEmpty(role.Signers[0].Email))
+                    {
+                        // No email to match the signer by, so keep the role id.
+                        signatureBuilder = SignatureBuilder.SignatureFor(new Placeholder(role.Id));
+                    }
                     else
                     {
                         signatureBuilder = SignatureBuilder.SignatureFor(role.Signers[0].Email);
