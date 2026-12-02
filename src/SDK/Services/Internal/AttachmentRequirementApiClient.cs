@@ -158,13 +158,24 @@ namespace OneSpanSign.Sdk
             {
                 foreach(OneSpanSign.API.Signer apiSigner in role.Signers) 
                 {
-                    if(signer.Email.Equals(apiSigner.Email)) 
+                    if(IsSameSigner(signer, apiSigner))
                     {
                         roleId = role.Id;
                     }
                 }
             }
             return DownloadAllAttachmentsForSignerInPackage(sdkPackage.Id.Id, roleId);
+        }
+
+        // Email alone is ambiguous: signers may share an email, or have none.
+        private static bool IsSameSigner(Signer signer, OneSpanSign.API.Signer apiSigner)
+        {
+            bool sameEmail = string.Equals(signer.Email, apiSigner.Email, StringComparison.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(signer.Id))
+            {
+                return sameEmail && signer.Id.Equals(apiSigner.Id);
+            }
+            return sameEmail;
         }
 
         private DownloadedFile DownloadAllAttachmentsForSignerInPackage(string packageId, string roleId)
