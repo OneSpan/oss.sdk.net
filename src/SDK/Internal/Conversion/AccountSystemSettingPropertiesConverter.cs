@@ -30,6 +30,7 @@ namespace OneSpanSign.Sdk.Internal.Conversion
             result.SigningDateDefaultFormat = sdkAccountSystemSettingProperties.SigningDateDefaultFormat;
             result.SigningDateAllowSenderChange = sdkAccountSystemSettingProperties.SigningDateAllowSenderChange;
             result.SigningDateAllowCustomPattern = sdkAccountSystemSettingProperties.SigningDateAllowCustomPattern;
+            result.ExpiryWarningDays = sdkAccountSystemSettingProperties.ExpiryWarningDays;
             return result;
         }
 
@@ -48,6 +49,8 @@ namespace OneSpanSign.Sdk.Internal.Conversion
             result.SigningDateDefaultFormat = apiAccountSystemSettingProperties.SigningDateDefaultFormat;
             result.SigningDateAllowSenderChange = apiAccountSystemSettingProperties.SigningDateAllowSenderChange;
             result.SigningDateAllowCustomPattern = apiAccountSystemSettingProperties.SigningDateAllowCustomPattern;
+            result.ExpiryWarningDays = apiAccountSystemSettingProperties.ExpiryWarningDays;
+            result.ExpiryWarningDaysDefault = apiAccountSystemSettingProperties.ExpiryWarningDaysDefault;
             return result;
         }
     }

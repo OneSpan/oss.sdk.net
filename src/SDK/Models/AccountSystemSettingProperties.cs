@@ -46,6 +46,18 @@ namespace OneSpanSign.API
             get; set;
         }
 
+        [JsonProperty("expiryWarningDays")]
+        public Nullable<int> ExpiryWarningDays
+        {
+            get; set;
+        }
+
+        [JsonProperty("expiryWarningDaysDefault")]
+        public Nullable<int> ExpiryWarningDaysDefault
+        {
+            get; set;
+        }
+
  
     }
 }

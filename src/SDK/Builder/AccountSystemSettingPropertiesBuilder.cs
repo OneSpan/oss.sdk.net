@@ -11,6 +11,7 @@ namespace OneSpanSign.Sdk
         private string _signingDateDefaultFormat;
         private Nullable<bool> _signingDateAllowSenderChange;
         private Nullable<bool> _signingDateAllowCustomPattern;
+        private Nullable<int> _expiryWarningDays;
 
         private AccountSystemSettingPropertiesBuilder()
         {
@@ -63,6 +64,23 @@ namespace OneSpanSign.Sdk
             return this;
         }
 
+        /// <summary>
+        /// Sets the number of days before the expiry date on which the signers get the expiry warning,
+        /// 1 to 10. The server refuses a value outside 1 to 10 with
+        /// errors.validation.systemSettings.invalid_expiryWarningDays. The server stores the value
+        /// only if it differs from the value that applies. If the account has its own value, a save
+        /// that sends the <see cref="AccountSystemSettingProperties.ExpiryWarningDaysDefault"/> value
+        /// removes it, and the account then follows the default again (outside the Admin Console, an
+        /// account in an Organization uses the environment default).
+        /// </summary>
+        /// <param name="expiryWarningDays">the number of days, 1 to 10</param>
+        /// <returns>the builder itself</returns>
+        public AccountSystemSettingPropertiesBuilder WithExpiryWarningDays(int expiryWarningDays)
+        {
+            this._expiryWarningDays = expiryWarningDays;
+            return this;
+        }
+
         public AccountSystemSettingProperties Build()
         {
             AccountSystemSettingProperties result = new AccountSystemSettingProperties();
@@ -73,6 +91,7 @@ namespace OneSpanSign.Sdk
             result.SigningDateDefaultFormat = _signingDateDefaultFormat;
             result.SigningDateAllowSenderChange = _signingDateAllowSenderChange;
             result.SigningDateAllowCustomPattern = _signingDateAllowCustomPattern;
+            result.ExpiryWarningDays = _expiryWarningDays;
             return result;
         }
     }

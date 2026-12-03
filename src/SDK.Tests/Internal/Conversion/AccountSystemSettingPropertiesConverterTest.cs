@@ -53,6 +53,8 @@ namespace SDK.Tests
              Assert.AreEqual("dd/MM/yyyy", accountSystemSettingProperties.SigningDateDefaultFormat);
              Assert.IsTrue(accountSystemSettingProperties.SigningDateAllowSenderChange == true);
              Assert.IsTrue(accountSystemSettingProperties.SigningDateAllowCustomPattern == true);
+             Assert.AreEqual(6, accountSystemSettingProperties.ExpiryWarningDays);
+             Assert.AreEqual(4, accountSystemSettingProperties.ExpiryWarningDaysDefault);
          }
 
          [Test()]
@@ -89,6 +91,8 @@ namespace SDK.Tests
              Assert.AreEqual("dd/MM/yyyy", accountSystemSettingProperties.SigningDateDefaultFormat);
              Assert.IsTrue(accountSystemSettingProperties.SigningDateAllowSenderChange == true);
              Assert.IsTrue(accountSystemSettingProperties.SigningDateAllowCustomPattern == true);
+             Assert.AreEqual(6, accountSystemSettingProperties.ExpiryWarningDays);
+             Assert.AreEqual(4, accountSystemSettingProperties.ExpiryWarningDaysDefault);
          }
 
          [Test()]
@@ -106,6 +110,35 @@ namespace SDK.Tests
              Assert.AreEqual("MMMM d, yyyy", accountSystemSettingProperties.SigningDateDefaultFormat);
              Assert.IsTrue(accountSystemSettingProperties.SigningDateAllowSenderChange == true);
              Assert.IsTrue(accountSystemSettingProperties.SigningDateAllowCustomPattern == false);
+             Assert.AreEqual(7, accountSystemSettingProperties.ExpiryWarningDays);
+             Assert.IsNull(accountSystemSettingProperties.ExpiryWarningDaysDefault);
+         }
+
+         [Test()]
+         public void ConvertSDKToAPILeavesOutTheReadOnlyDefault()
+         {
+             sdkAccountSystemSettingProperties = new AccountSystemSettingProperties();
+             sdkAccountSystemSettingProperties.ExpiryWarningDaysDefault = 4;
+             converter = new AccountSystemSettingPropertiesConverter(sdkAccountSystemSettingProperties);
+
+             OneSpanSign.API.AccountSystemSettingProperties accountSystemSettingProperties = converter.ToAPIAccountSystemSettingProperties();
+
+             Assert.IsNull(accountSystemSettingProperties.ExpiryWarningDays);
+             Assert.IsNull(accountSystemSettingProperties.ExpiryWarningDaysDefault);
+         }
+
+         [Test()]
+         public void ConvertAPIWithoutExpiryWarningDaysToSDK()
+         {
+             apiAccountSystemSettingProperties = new OneSpanSign.API.AccountSystemSettingProperties();
+             apiAccountSystemSettingProperties.LoginSessionTimeout = 40000;
+             converter = new AccountSystemSettingPropertiesConverter(apiAccountSystemSettingProperties);
+
+             AccountSystemSettingProperties accountSystemSettingProperties = converter.ToSDKAccountSystemSettingProperties();
+
+             Assert.IsTrue(accountSystemSettingProperties.LoginSessionTimeout == 40000);
+             Assert.IsNull(accountSystemSettingProperties.ExpiryWarningDays);
+             Assert.IsNull(accountSystemSettingProperties.ExpiryWarningDaysDefault);
          }
  
          private AccountSystemSettingProperties CreateTypicalSDKSystemSettingProperties()
@@ -118,6 +151,8 @@ namespace SDK.Tests
              accountSystemSettingProperties.SigningDateDefaultFormat = "MMMM d, yyyy";
              accountSystemSettingProperties.SigningDateAllowSenderChange = true;
              accountSystemSettingProperties.SigningDateAllowCustomPattern = false;
+             accountSystemSettingProperties.ExpiryWarningDays = 7;
+             accountSystemSettingProperties.ExpiryWarningDaysDefault = 4;
              
              return accountSystemSettingProperties;
          }
@@ -132,6 +167,8 @@ namespace SDK.Tests
              accountSystemSettingProperties.SigningDateDefaultFormat = "dd/MM/yyyy";
              accountSystemSettingProperties.SigningDateAllowSenderChange = true;
              accountSystemSettingProperties.SigningDateAllowCustomPattern = true;
+             accountSystemSettingProperties.ExpiryWarningDays = 6;
+             accountSystemSettingProperties.ExpiryWarningDaysDefault = 4;
              
              return accountSystemSettingProperties;
          }
