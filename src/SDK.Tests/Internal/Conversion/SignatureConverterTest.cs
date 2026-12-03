@@ -107,6 +107,50 @@ namespace SDK.Tests
             Assert.AreEqual(apiApproval1.Fields[0].Tooltip, sdkSignature1.Tooltip, "Tooltip was not correctly set");
         }
 
+        [Test()]
+        public void ConvertAPIToSDKKeepsRoleIdForSignerWithEmptyEmail()
+        {
+            sdkSignature1 = new SignatureConverter(SignerApproval(), PackageWithSignerEmail("\"email\":\"\",")).ToSDKSignature();
+
+            Assert.IsTrue(sdkSignature1.IsPlaceholderSignature(), "Signature is not identified by its role");
+            Assert.AreEqual("signerRole", sdkSignature1.RoleId.Id, "Role id was not kept");
+            Assert.IsNull(sdkSignature1.SignerEmail, "Signer email must not be set");
+        }
+
+        [Test()]
+        public void ConvertAPIToSDKKeepsRoleIdForSignerWithoutEmail()
+        {
+            sdkSignature1 = new SignatureConverter(SignerApproval(), PackageWithSignerEmail("")).ToSDKSignature();
+
+            Assert.IsTrue(sdkSignature1.IsPlaceholderSignature(), "Signature is not identified by its role");
+            Assert.AreEqual("signerRole", sdkSignature1.RoleId.Id, "Role id was not kept");
+            Assert.IsNull(sdkSignature1.SignerEmail, "Signer email must not be set");
+        }
+
+        [Test()]
+        public void ConvertAPIToSDKUsesEmailForSignerWithEmail()
+        {
+            sdkSignature1 = new SignatureConverter(SignerApproval(), PackageWithSignerEmail("\"email\":\"signer@test.com\",")).ToSDKSignature();
+
+            Assert.IsFalse(sdkSignature1.IsPlaceholderSignature(), "Signature must be identified by email");
+            Assert.AreEqual("signer@test.com", sdkSignature1.SignerEmail, "Signer email was not set");
+        }
+
+        private static readonly Newtonsoft.Json.JsonSerializerSettings JsonSettings =
+            new Newtonsoft.Json.JsonSerializerSettings { NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore };
+
+        private static Approval SignerApproval()
+        {
+            return Newtonsoft.Json.JsonConvert.DeserializeObject<Approval>("{\"id\":\"signatureId\",\"role\":\"signerRole\",\"fields\":[{\"type\":\"SIGNATURE\",\"subtype\":\"FULLNAME\","
+                + "\"page\":0,\"left\":100,\"top\":100,\"width\":200,\"height\":50}]}", JsonSettings);
+        }
+
+        private static Package PackageWithSignerEmail(string emailJson)
+        {
+            return Newtonsoft.Json.JsonConvert.DeserializeObject<Package>("{\"id\":\"packageId\",\"roles\":[{\"id\":\"signerRole\",\"name\":\"signerRole\",\"type\":\"SIGNER\","
+                + "\"signers\":[{\"id\":\"signerRole\"," + emailJson + "\"firstName\":\"John\",\"lastName\":\"Smith\"}]}]}", JsonSettings);
+        }
+
         private Signature CreateTypicalSDKSignature()
         {
             return SignatureBuilder.AcceptanceFor("abc@test.com")

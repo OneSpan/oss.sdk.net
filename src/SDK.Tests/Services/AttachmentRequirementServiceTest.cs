@@ -4,7 +4,9 @@ using Newtonsoft.Json;
 using NUnit.Framework;
 using OneSpanSign.API;
 using OneSpanSign.Sdk;
+using OneSpanSign.Sdk.Builder;
 using OneSpanSign.Sdk.Internal;
+using Signer = OneSpanSign.Sdk.Signer;
 
 namespace SDK.Tests.Services
 {
@@ -108,6 +110,37 @@ namespace SDK.Tests.Services
                 () => service.GetAttachmentVerificationResults(new PackageId(PackageUidValue)));
             Assert.IsNotNull(ex.ServerError);
             Assert.AreEqual("error.key", ex.ServerError.MessageKey);
+        }
+
+        [Test]
+        public void DownloadAllAttachmentFilesForSignerWithoutEmailUsesThatSignersRole()
+        {
+            DocumentPackage sdkPackage = PackageBuilder.NewPackageNamed("package")
+                .WithID(new PackageId(PackageUidValue))
+                .WithSigner(SignerBuilder.NewSignerWithoutEmail().WithCustomId("signer1")
+                    .WithFirstName("John").WithLastName("Smith"))
+                .WithSigner(SignerBuilder.NewSignerWithoutEmail().WithCustomId("signer2")
+                    .WithFirstName("Jane").WithLastName("Doe"))
+                .Build();
+            string signer1Path = AllAttachmentsForRolePath("signer1");
+            clientMock.Setup(c => c.GetBytes(signer1Path)).Returns(new DownloadedFile("signer1.zip", new byte[0]));
+
+            Signer signer1 = sdkPackage.Signers[0];
+            Assert.AreEqual("signer1", signer1.Id);
+
+            DownloadedFile file = service.DownloadAllAttachmentFilesForSignerInPackage(sdkPackage, signer1);
+
+            clientMock.Verify(c => c.GetBytes(signer1Path), Times.Once);
+            Assert.AreEqual("signer1.zip", file.Filename);
+        }
+
+        private static string AllAttachmentsForRolePath(string roleId)
+        {
+            return new UrlTemplate(BaseUrl)
+                .UrlFor(UrlTemplate.ALL_ATTACHMENTS_FOR_ROLE_PATH)
+                .Replace("{packageId}", PackageUidValue)
+                .Replace("{roleId}", roleId)
+                .Build();
         }
 
         [Test]
