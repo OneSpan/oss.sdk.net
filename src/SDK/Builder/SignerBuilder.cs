@@ -83,8 +83,20 @@ namespace OneSpanSign.Sdk.Builder
 
         public static SignerBuilder NewSignerWithEmail(string signerEmail)
         {
-            Asserts.NotEmptyOrNull(signerEmail, "signerEmail");
+            // "" is a signer without email; null would make it a placeholder signer.
+            if (signerEmail != string.Empty)
+            {
+                Asserts.NotEmptyOrNull(signerEmail, "signerEmail");
+            }
             return new SignerBuilder(signerEmail);
+        }
+
+        /// <summary>
+        /// Creates a SignerBuilder object for a signer without email. Requires the optionalSignerEmail account feature.
+        /// </summary>
+        public static SignerBuilder NewSignerWithoutEmail()
+        {
+            return new SignerBuilder(string.Empty);
         }
 
         public static SignerBuilder NewSignerFromGroup(GroupId groupId)
