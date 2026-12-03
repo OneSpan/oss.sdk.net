@@ -123,12 +123,14 @@ namespace SDK.Examples
                                        new StreamDocumentSource(attachmentInputStream3).Content(), SIGNER2_ID);
 
             // Sender rejects Signer1's uploaded attachment
+            signer1 = ossClient.GetPackage(packageId).GetSigner(email1);
             ossClient.AttachmentRequirementService.RejectAttachment(packageId, signer1, NAME1, REJECTION_COMMENT);
             retrievedPackageAfterRejection = ossClient.GetPackage(packageId);
             retrievedSigner1Att1RequirementStatusAfterRejection = retrievedPackageAfterRejection.GetSigner(email1).GetAttachmentRequirement(NAME1).Status;
             retrievedSigner1Att1RequirementSenderCommentAfterRejection = retrievedPackageAfterRejection.GetSigner(email1).GetAttachmentRequirement(NAME1).SenderComment;
 
             // Sender accepts Signer1's uploaded attachment
+            signer1 = ossClient.GetPackage(packageId).GetSigner(email1);
             ossClient.AttachmentRequirementService.AcceptAttachment(packageId, signer1, NAME1);
             retrievedPackageAfterAccepting = ossClient.GetPackage(packageId);
 
