@@ -12,6 +12,11 @@ namespace OneSpanSign.Sdk
         public static RequirementStatus INCOMPLETE = new RequirementStatus("INCOMPLETE", "INCOMPLETE", 0);
         public static RequirementStatus REJECTED = new RequirementStatus("REJECTED", "REJECTED", 1);
         public static RequirementStatus COMPLETE = new RequirementStatus("COMPLETE", "COMPLETE", 2);
+        /// <summary>
+        /// With the Task Order APPROVAL_REQUIRED_BEFORE_SIGNING: the signer finished their uploads and the requirement
+        /// waits for the sender to accept or reject it. Only the signer sets it, by finishing their uploads.
+        /// </summary>
+        public static RequirementStatus SUBMITTED = new RequirementStatus("SUBMITTED", "SUBMITTED", 3);
         private static Dictionary<string,RequirementStatus> allRequirementStatus = new Dictionary<string,RequirementStatus>();
 
         static RequirementStatus()
@@ -19,6 +24,7 @@ namespace OneSpanSign.Sdk
             allRequirementStatus.Add(INCOMPLETE.getApiValue(), INCOMPLETE);
             allRequirementStatus.Add(REJECTED.getApiValue(), REJECTED);
             allRequirementStatus.Add(COMPLETE.getApiValue(), COMPLETE);
+            allRequirementStatus.Add(SUBMITTED.getApiValue(), SUBMITTED);
         }
 
         

@@ -257,6 +257,18 @@ namespace OneSpanSign.Sdk
             set { maxAttachmentFiles = value; }
         }
 
+        private Nullable<AttachmentFlow> attachmentFlow = null;
+
+        /// <summary>
+        /// The Task Order of the package. When null, the package keeps its stored value, or a new package takes the
+        /// account default.
+        /// </summary>
+        public Nullable<AttachmentFlow> AttachmentFlow
+        {
+            get { return attachmentFlow; }
+            set { attachmentFlow = value; }
+        }
+
         private List<IntegrationFrameworkWorkflow> integrationFrameworkWorkflows = new List<IntegrationFrameworkWorkflow> ();
 
         public List<IntegrationFrameworkWorkflow> IntegrationFrameworkWorkflows 
@@ -341,6 +353,9 @@ namespace OneSpanSign.Sdk
 
             if (maxAttachmentFiles != null)
                 ceremonySettings.MaxAttachmentFiles = maxAttachmentFiles.Value;
+
+            if (attachmentFlow != null)
+                ceremonySettings.AttachmentFlow = attachmentFlow.Value.ToString();
 
             if (linkHref != null) {
                 OneSpanSign.API.Link link = new API.Link ();

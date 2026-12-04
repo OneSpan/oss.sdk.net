@@ -125,6 +125,17 @@ namespace OneSpanSign.Sdk
             apiClient.UploadAttachment (packageId, attachmentId, files, signerSessionId);
         }
 
+        /// <summary>
+        /// The signer tells the server that they finished uploading their attachments. With the Task Order
+        /// APPROVAL_REQUIRED_BEFORE_SIGNING, a required requirement that is INCOMPLETE becomes SUBMITTED, and an
+        /// optional requirement that is INCOMPLETE or REJECTED becomes COMPLETE. With the other Task Orders, it
+        /// changes no status.
+        /// </summary>
+        public void FinishAttachmentUploads(PackageId packageId, string signerSessionId)
+        {
+            apiClient.FinishAttachmentUploads(packageId, signerSessionId);
+        }
+
         public void DeleteAttachmentFile(PackageId packageId, string attachmentId, Int32 fileId, string signerSessionId)
         {
             apiClient.DeletaAttachmentFile (packageId, attachmentId, fileId, signerSessionId);
