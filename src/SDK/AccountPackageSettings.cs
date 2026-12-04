@@ -1,4 +1,6 @@
 using System;
+using Newtonsoft.Json;
+using OneSpanSign.API;
 
 namespace OneSpanSign.Sdk
 {
@@ -33,6 +35,7 @@ namespace OneSpanSign.Sdk
         private Nullable<bool> navigator;
         private Nullable<int> maxAttachmentFiles;
         private Nullable<int> fontSize;
+        private Nullable<AttachmentFlow> attachmentFlow;
         
         public Nullable<bool> Ada
         {
@@ -367,6 +370,23 @@ namespace OneSpanSign.Sdk
             set
             {
                 fontSize = value;
+            }
+        }
+
+        /// <summary>
+        /// The default Task Order of new packages and templates of the account. It is used only while the Flexible
+        /// Attachment Flow is on for the account.
+        /// </summary>
+        [JsonConverter(typeof(UnknownEnumValuesAsNullConverter))]
+        public Nullable<AttachmentFlow> AttachmentFlow
+        {
+            get
+            {
+                return attachmentFlow;
+            }
+            set
+            {
+                attachmentFlow = value;
             }
         }
     }

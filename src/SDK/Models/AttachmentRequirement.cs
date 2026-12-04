@@ -73,6 +73,12 @@ namespace OneSpanSign.API
             get; set;
         }
 
+        [JsonProperty ("version")]
+        public Nullable<Int32> Version
+        {
+            get; set;
+        }
+
         [JsonProperty ("files")]
         public IList<AttachmentFile> Files 
         {

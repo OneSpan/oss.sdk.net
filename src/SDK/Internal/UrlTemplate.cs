@@ -176,6 +176,7 @@ namespace OneSpanSign.Sdk.Internal
         public static readonly string ALL_ATTACHMENTS_FOR_ROLE_PATH = "/packages/{packageId}/attachment/zip/{roleId}";
         public static readonly string ATTACHMENT_FILE_PATH = "/packages/{packageId}/attachment/{attachmentId}/file/{fileId}";
         public static readonly string ATTACHMENT_VERIFICATION_RESULTS_PATH = "/packages/{packageId}/attachment/verifications";
+        public static readonly string ATTACHMENT_UPLOADS_COMPLETED_PATH = "/packages/{packageId}/attachment/uploads/completed";
 
         // Layout Service
         public static readonly string LAYOUT_PATH = "/layouts";

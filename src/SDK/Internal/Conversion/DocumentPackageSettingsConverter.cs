@@ -44,6 +44,8 @@ namespace OneSpanSign.Sdk
             ceremonySettings.ShowNseHelp = sdkSettings.ShowNseHelp;
             ceremonySettings.LeftMenuExpand = sdkSettings.ExpandLeftMenu;
             ceremonySettings.MaxAttachmentFiles = sdkSettings.MaxAttachmentFiles;
+            if (sdkSettings.AttachmentFlow.HasValue)
+                ceremonySettings.AttachmentFlow = sdkSettings.AttachmentFlow.Value.ToString();
             ceremonySettings.ShowNseOverview = sdkSettings.ShowNseOverview;
             ceremonySettings.ShowNseLogoInIframe = sdkSettings.ShowNseLogoInIframe;
 
@@ -170,6 +172,8 @@ namespace OneSpanSign.Sdk
 
                 if (apiSettings.Ceremony.MaxAttachmentFiles.HasValue)
                     builder.WithMaxAttachmentFiles (apiSettings.Ceremony.MaxAttachmentFiles.Value);
+
+                builder.WithAttachmentFlow (AttachmentFlowUtility.FromApiValue (apiSettings.Ceremony.AttachmentFlow));
 
                 if (apiSettings.Ceremony.ShowNseHelp.HasValue)
                                     builder = (apiSettings.Ceremony.ShowNseHelp.Value ? builder.WithShowNseHelp () : builder.WithoutShowNseHelp ());

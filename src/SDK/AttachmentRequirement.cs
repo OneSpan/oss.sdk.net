@@ -17,6 +17,7 @@ namespace OneSpanSign.Sdk
         private IList<AttachmentFile> files = new List<AttachmentFile> ();
 		private string attachmentType;
 		private bool extractionEnabled;
+		private Nullable<Int32> version;
 
         public AttachmentRequirement(string name)
         {
@@ -140,6 +141,24 @@ namespace OneSpanSign.Sdk
 			set
 			{
 				extractionEnabled = value;
+			}
+		}
+
+		/// <summary>
+		/// Changes each time the status or comment of the requirement changes, or a file is uploaded to it or deleted
+		/// from it. AcceptAttachment, RejectAttachment and UpdateSigner send it back as it was read: if the requirement
+		/// changed since, the server refuses the change of status or comment with 409
+		/// error.conflict.attachments.outdatedDecision. Read the package again and resend.
+		/// </summary>
+		public Nullable<Int32> Version
+		{
+			get
+			{
+				return version;
+			}
+			set
+			{
+				version = value;
 			}
 		}
     }
