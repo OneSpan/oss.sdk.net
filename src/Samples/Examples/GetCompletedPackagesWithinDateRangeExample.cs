@@ -1,5 +1,6 @@
 using System;
 using OneSpanSign.Sdk;
+using OneSpanSign.Sdk.Builder;
 
 namespace SDK.Examples
 {
@@ -37,7 +38,11 @@ namespace SDK.Examples
         }
 
         private Page<DocumentPackage> getPackagesByPackageStatus(DocumentPackageStatus packageStatus, DateTime startDate, DateTime endDate) {
-            Page<DocumentPackage> resultPage = ossClient.PackageService.GetUpdatedPackagesWithinDateRange(packageStatus, new PageRequest(1), startDate, endDate);
+            PackageListOptions options = PackageListOptionsBuilder.NewPackageListOptions()
+                .WithStatus(packageStatus)
+                .WithDateRange(startDate, endDate)
+                .Build();
+            Page<DocumentPackage> resultPage = ossClient.PackageService.GetPackagesWithOptions(new PageRequest(1), options);
             return resultPage;
         }
     }

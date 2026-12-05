@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using OneSpanSign.Sdk.Internal;
 namespace OneSpanSign.API
 {
 	
@@ -71,10 +72,47 @@ namespace OneSpanSign.API
             return this;
         }
     
-        [JsonProperty("due")]
+        private Nullable<DateTime> _due;
+
+        // JSON values are read and written by DueJson, which also keeps the offset sent by the server
+        [JsonIgnore]
         public Nullable<DateTime> Due
         {
-            get; set;
+            get
+            {
+                return _due;
+            }
+            set
+            {
+                _due = value;
+                DueWithOffset = null;
+            }
+        }
+
+        /// <summary>
+        /// The due date with the UTC offset returned by the server, or null when the server returned it without an
+        /// explicit offset, e.g. in UTC with "Z".
+        /// </summary>
+        [JsonIgnore]
+        public Nullable<DateTimeOffset> DueWithOffset
+        {
+            get; private set;
+        }
+
+        // Bound as a string so that the JSON reader does not parse the date and drop its offset.
+        // It is written in UTC, as the serializer settings of OssClient write a DateTime.
+        [JsonProperty("due")]
+        private string DueJson
+        {
+            get
+            {
+                return Iso8601DateUtil.ToUtcString(_due);
+            }
+            set
+            {
+                Due = Iso8601DateUtil.ParseUtc(value);
+                DueWithOffset = Iso8601DateUtil.ParseWithOffset(value);
+            }
         }
     
         [JsonProperty("emailMessage")]

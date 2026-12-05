@@ -26,9 +26,8 @@ namespace SDK.Examples
 					.Build ();
 
 			PackageId id = ossClient.CreatePackage (package);
-			var extensions = new HashSet<DocumentPackageRequestExtension>();
-			extensions.Add (DocumentPackageRequestExtension.ALERTS);
-	        retrievedPackage = ossClient.GetPackageWithExtensions (id, extensions);
+	        retrievedPackage = ossClient.GetPackage (id,
+	            PackageRetrievalOptionsBuilder.NewPackageRetrievalOptions().WithExtensions(DocumentPackageRequestExtension.ALERTS).Build());
             Console.WriteLine("Document retrieved = " + retrievedPackage.Id);
 		}
 	}
