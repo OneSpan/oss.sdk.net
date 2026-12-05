@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using OneSpanSign.Sdk;
+using OneSpanSign.Sdk.Builder;
 
 namespace SDK.Examples
 {
@@ -95,8 +96,12 @@ namespace SDK.Examples
                 // this query's result set, so everything after it shifts forward — advancing the
                 // offset instead would step over the packages that moved into the pages already
                 // read, and they would survive the sweep.
+                PackageListOptions options = PackageListOptionsBuilder.NewPackageListOptions()
+                    .WithStatus(status)
+                    .WithDateRange(from, to)
+                    .Build();
                 Page<DocumentPackage> page = ossClient.PackageService
-                    .GetUpdatedPackagesWithinDateRange(status, new PageRequest(1, PAGE_SIZE), from, to);
+                    .GetPackagesWithOptions(new PageRequest(1, PAGE_SIZE), options);
 
                 int deletedThisPass = 0;
                 foreach (DocumentPackage pkg in page)
@@ -167,7 +172,8 @@ namespace SDK.Examples
             PageRequest request = new PageRequest(1, PAGE_SIZE);
             while (true)
             {
-                Page<DocumentPackage> page = ossClient.PackageService.GetTemplates(request);
+                Page<DocumentPackage> page = ossClient.PackageService
+                    .GetPackagesWithOptions(request, PackageListOptionsBuilder.NewPackageListOptions().ForTemplates().Build());
                 foreach (DocumentPackage template in page)
                 {
                     if (template.UpdatedDate.HasValue && template.UpdatedDate.Value >= from

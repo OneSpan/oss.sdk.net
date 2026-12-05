@@ -22,11 +22,13 @@ namespace SDK.Examples
         override public void Execute()
         {
 			//Get the packages that have status COMPLETED, starting from the most recent package and getting 20 packages per page
-			Page<DocumentPackage> packages = ossClient.PackageService.GetPackages (DocumentPackageStatus.COMPLETED, new PageRequest(1, 20));
+			Page<DocumentPackage> packages = ossClient.PackageService.GetPackagesWithOptions (new PageRequest(1, 20),
+				PackageListOptionsBuilder.NewPackageListOptions().WithStatus(DocumentPackageStatus.COMPLETED).Build());
 
 			while (packages.HasNextPage())
 			{
-				packages = ossClient.PackageService.GetPackages (DocumentPackageStatus.COMPLETED, packages.NextRequest);
+				packages = ossClient.PackageService.GetPackagesWithOptions (packages.NextRequest,
+					PackageListOptionsBuilder.NewPackageListOptions().WithStatus(DocumentPackageStatus.COMPLETED).Build());
 			}
 		}
 	}

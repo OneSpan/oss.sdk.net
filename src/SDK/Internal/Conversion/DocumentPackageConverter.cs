@@ -267,6 +267,7 @@ namespace OneSpanSign.Sdk
                 messages.Add(new MessageConverter(apiMessage).ToSDKMessage());
             }
             documentPackage.Messages = messages;
+            documentPackage.ExpiryDateWithOffset = apiPackage.DueWithOffset;
             if (apiPackage.Updated != null)
             {
                 documentPackage.UpdatedDate = apiPackage.Updated;

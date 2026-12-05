@@ -116,7 +116,33 @@ namespace OneSpanSign.Sdk
             set;
         }
 
+        private Nullable<DateTime> expiryDate;
+
         public Nullable<DateTime> ExpiryDate
+        {
+            get
+            {
+                return expiryDate;
+            }
+            set
+            {
+                expiryDate = value;
+                ExpiryDateWithOffset = null;
+            }
+        }
+
+        /// <summary>
+        /// The expiration date with the UTC offset of the transaction time zone, e.g. 2026-10-10T19:28:47+03:30.
+        /// </summary>
+        /// <remarks>
+        /// Only set when the package was retrieved with
+        /// <see cref="Builder.PackageRetrievalOptionsBuilder.WithTransactionTimezone"/> or
+        /// <see cref="Builder.PackageListOptionsBuilder.WithTransactionTimezone"/>; otherwise null, and
+        /// <see cref="ExpiryDate"/> should be used. Also null when the transaction time zone has no offset from UTC at
+        /// the expiration date (e.g. UTC), because the server then returns the date with "Z".
+        /// Setting <see cref="ExpiryDate"/> clears it.
+        /// </remarks>
+        public Nullable<DateTimeOffset> ExpiryDateWithOffset
         {
             get;
             set;
