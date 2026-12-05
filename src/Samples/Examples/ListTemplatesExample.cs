@@ -1,5 +1,6 @@
 using System;
 using OneSpanSign.Sdk;
+using OneSpanSign.Sdk.Builder;
 
 namespace SDK.Examples
 {
@@ -22,7 +23,8 @@ namespace SDK.Examples
 
         override public void Execute()
         {
-            templates = ossClient.PackageService.GetTemplates(new PageRequest(0), Visibility.SENDER);
+            templates = ossClient.PackageService.GetPackagesWithOptions(new PageRequest(0),
+                PackageListOptionsBuilder.NewPackageListOptions().ForTemplates().WithVisibility(Visibility.SENDER).Build());
             Console.WriteLine("Templates = " + templates.Size);
         }
     }

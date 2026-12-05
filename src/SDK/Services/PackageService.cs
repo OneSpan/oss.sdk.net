@@ -160,7 +160,60 @@ namespace OneSpanSign.Sdk.Services
             
             return GetApiPackageWithPath(path);
         }
-        
+
+        /// <summary>
+        /// Gets the package, sending the given options. Options left unset are not sent.
+        /// </summary>
+        /// <returns>The package.</returns>
+        /// <param name="packageId">The package id.</param>
+        /// <param name="options">The options, built with <see cref="PackageRetrievalOptionsBuilder"/>, e.g.
+        /// <see cref="PackageRetrievalOptionsBuilder.WithTransactionTimezone"/> to return the expiration date in the
+        /// transaction time zone. May be null.</param>
+        public DocumentPackage GetPackageWithOptions(PackageId packageId, PackageRetrievalOptions options)
+        {
+            Package aPackage = GetApiPackageWithOptions(packageId, options);
+            return new DocumentPackageConverter(aPackage).ToSDKPackage();
+        }
+
+        /// <summary>
+        /// Retrieves the package, sending the given options. Options left unset are not sent.
+        /// </summary>
+        /// <returns>The package.</returns>
+        /// <param name="packageId">The package id.</param>
+        /// <param name="options">The options. May be null.</param>
+        internal Package GetApiPackageWithOptions(PackageId packageId, PackageRetrievalOptions options)
+        {
+            UrlTemplate urlTemplate = new UrlTemplate(baseUrl).UrlFor(UrlTemplate.PACKAGE_ID_PATH)
+                .Replace("{packageId}", packageId.Id);
+            if (options != null)
+            {
+                // Sent as GetPackage(PackageId, ISet<DocumentPackageRequestExtension>) sends them
+                urlTemplate.AddParam("rawSignatureCapture", ToQueryParamValue(options.RawSignatureCapture))
+                    .AddParam("extensions", ToQueryParamValue(string.Join(",", options.Extensions.Select(extension => extension.ToString()))))
+                    .AddParam("useTransactionTimezone", ToQueryParamValue(options.UseTransactionTimezone));
+            }
+
+            return GetApiPackageWithPath(urlTemplate.Build());
+        }
+
+        /// <summary>
+        /// Returns the query parameter value in its URL-encoded form, or null when there is no value so that it is not sent.
+        /// </summary>
+        private static string ToQueryParamValue(string value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : Uri.EscapeDataString(value);
+        }
+
+        private static string ToQueryParamValue(Nullable<bool> value)
+        {
+            return value.HasValue ? (value.Value ? "true" : "false") : null;
+        }
+
+        private static string ToQueryParamValue(Nullable<DateTime> date)
+        {
+            return date.HasValue ? ToQueryParamValue(date.Value.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)) : null;
+        }
+
         private Package GetApiPackageWithPath(String path)
         {
             try
@@ -1343,6 +1396,7 @@ namespace OneSpanSign.Sdk.Services
             }
         }
 
+        [Obsolete("Please use GetPackagesWithOptions(PageRequest, PackageListOptions) with PackageListOptionsBuilder.WithStatus instead.")]
         public Page<DocumentPackage> GetPackages(DocumentPackageStatus status, PageRequest request)
         {
             string path = new UrlTemplate(baseUrl).UrlFor(UrlTemplate.PACKAGE_LIST_PATH)
@@ -1370,6 +1424,51 @@ namespace OneSpanSign.Sdk.Services
             }
         }
 
+        /// <summary>
+        /// Returns a page of packages, sending the given options. Options left unset are not sent.
+        /// </summary>
+        /// <remarks>
+        /// For example, <see cref="PackageListOptionsBuilder.WithStatus(string)"/> filters by status,
+        /// <see cref="PackageListOptionsBuilder.ForTemplates"/> returns templates, and
+        /// <see cref="PackageListOptionsBuilder.WithTransactionTimezone"/> returns the expiration dates in the
+        /// transaction time zone.
+        /// </remarks>
+        /// <returns>The packages that populate the specified page.</returns>
+        /// <param name="request">Identifying which page of results to return.</param>
+        /// <param name="options">The options, built with <see cref="PackageListOptionsBuilder"/>. May be null.</param>
+        public Page<DocumentPackage> GetPackagesWithOptions(PageRequest request, PackageListOptions options)
+        {
+            UrlTemplate urlTemplate = new UrlTemplate(baseUrl).UrlFor(UrlTemplate.PACKAGE_PATH)
+                .AddParam("from", request.From.ToString())
+                .AddParam("to", request.To.ToString());
+            if (options != null)
+            {
+                urlTemplate.AddParam("type", options.Templates ? "template" : null)
+                    .AddParam("query", ToQueryParamValue(options.Status))
+                    .AddParam("visibility", ReferenceEquals(options.Visibility, null) ? null : ToQueryParamValue(options.Visibility.GetName()))
+                    .AddParam("startDate", ToQueryParamValue(options.StartDate))
+                    .AddParam("endDate", ToQueryParamValue(options.EndDate))
+                    .AddParam("useTransactionTimezone", ToQueryParamValue(options.UseTransactionTimezone));
+            }
+
+            try
+            {
+                string response = restClient.Get(urlTemplate.Build());
+                OneSpanSign.API.Result<OneSpanSign.API.Package> results = JsonConvert.DeserializeObject<OneSpanSign.API.Result<OneSpanSign.API.Package>>(response, settings);
+
+                return ConvertToPage(results, request);
+            }
+            catch (OssServerException e)
+            {
+                throw new OssServerException("Could not get package list. Exception: " + e.Message, e.ServerError, e);
+            }
+            catch (Exception e)
+            {
+                throw new OssException("Could not get package list. Exception: " + e.Message, e);
+            }
+        }
+
+        /// <param name="fields">Identifying which package fields to return. The server only supports "id" and ignores any other field.</param>
         public Page<Dictionary<String, String>> GetPackagesFields (DocumentPackageStatus status, PageRequest request, ISet<String> fields)
         {
             string path = new UrlTemplate(baseUrl).UrlFor (UrlTemplate.PACKAGE_FIELDS_LIST_PATH)
@@ -1398,6 +1497,7 @@ namespace OneSpanSign.Sdk.Services
             }
         }
 
+        [Obsolete("Please use GetPackagesWithOptions(PageRequest, PackageListOptions) with PackageListOptionsBuilder.WithStatus and PackageListOptionsBuilder.WithDateRange instead.")]
         public Page<DocumentPackage> GetUpdatedPackagesWithinDateRange(DocumentPackageStatus status, PageRequest request, DateTime from, DateTime to)
         {
             string fromDate = DateHelper.dateToIsoUtcFormat(from);
@@ -1430,6 +1530,7 @@ namespace OneSpanSign.Sdk.Services
             }
         }
 
+        [Obsolete("Please use GetPackagesWithOptions(PageRequest, PackageListOptions) with PackageListOptionsBuilder.ForTemplates instead.")]
         public Page<DocumentPackage> GetTemplates(PageRequest request)
         {
             string path = new UrlTemplate(baseUrl).UrlFor(UrlTemplate.PACKAGE_PATH)
@@ -1441,6 +1542,7 @@ namespace OneSpanSign.Sdk.Services
             return GetTemplates(request, path);
         }
 
+        [Obsolete("Please use GetPackagesWithOptions(PageRequest, PackageListOptions) with PackageListOptionsBuilder.ForTemplates and PackageListOptionsBuilder.WithVisibility instead.")]
         public Page<DocumentPackage> GetTemplates(PageRequest request, Visibility visibility)
         {
             string path = new UrlTemplate(baseUrl).UrlFor(UrlTemplate.PACKAGE_PATH)

@@ -555,6 +555,20 @@ namespace OneSpanSign.Sdk
             return new DocumentPackageConverter(package).ToSDKPackage();
         }
 
+        /// <summary>
+        /// Gets the package, sending the given options. Options left unset are not sent.
+        /// </summary>
+        /// <param name="id">The document package identifier.</param>
+        /// <param name="options">The options, built with <see cref="PackageRetrievalOptionsBuilder"/>, e.g.
+        /// <see cref="PackageRetrievalOptionsBuilder.WithTransactionTimezone"/> to return the expiration date in the
+        /// transaction time zone. May be null.</param>
+        /// <returns>The document package with the given id.</returns>
+        public DocumentPackage GetPackage(PackageId id, PackageRetrievalOptions options)
+        {
+            return packageService.GetPackageWithOptions(id, options);
+        }
+
+        [Obsolete("Please use GetPackage(PackageId, PackageRetrievalOptions) with PackageRetrievalOptionsBuilder.WithExtensions instead.")]
         public DocumentPackage GetPackageWithExtensions(PackageId id, ISet<DocumentPackageRequestExtension> extensions)
         {
             if (extensions == null || extensions.Count == 0)

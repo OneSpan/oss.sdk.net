@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using NUnit.Framework;
 using OneSpanSign.API;
 using OneSpanSign.Sdk;
+using OneSpanSign.Sdk.Builder;
 using OneSpanSign.Sdk.Internal;
 using OneSpanSign.Sdk.Models;
 using OneSpanSign.Sdk.Services;
@@ -569,6 +570,304 @@ namespace SDK.Tests
             Assert.IsFalse(result.HasOverlaps);
             Assert.AreEqual(0, result.Overlaps.Count);
         }
+
+        [Test]
+        public void GetPackageWithNullOrEmptyOptionsSendsNoQueryString()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns(PackageJsonWithDue("pkg1", "2026-10-10T15:58:47Z"));
+
+            packageService.GetPackageWithOptions(new PackageId("pkg1"), null);
+            packageService.GetPackageWithOptions(new PackageId("pkg1"), PackageRetrievalOptionsBuilder.NewPackageRetrievalOptions().Build());
+
+            clientMock.Verify(c => c.Get("http://baseurl/packages/pkg1"), Times.Exactly(2));
+        }
+
+        [Test]
+        public void GetPackageWithTransactionTimezoneReturnsExpiryDateWithOffset()
+        {
+            clientMock.Setup(c => c.Get("http://baseurl/packages/pkg1?useTransactionTimezone=true"))
+                .Returns(PackageJsonWithDue("pkg1", "2026-10-10T19:28:47+03:30"));
+
+            DocumentPackage documentPackage = packageService.GetPackageWithOptions(new PackageId("pkg1"),
+                PackageRetrievalOptionsBuilder.NewPackageRetrievalOptions().WithTransactionTimezone().Build());
+
+            Assert.AreEqual(new DateTimeOffset(2026, 10, 10, 19, 28, 47, new TimeSpan(3, 30, 0)), documentPackage.ExpiryDateWithOffset);
+            Assert.AreEqual(new TimeSpan(3, 30, 0), documentPackage.ExpiryDateWithOffset.Value.Offset);
+            Assert.AreEqual(new DateTime(2026, 10, 10, 15, 58, 47, DateTimeKind.Utc), documentPackage.ExpiryDate.Value.ToUniversalTime());
+        }
+
+        [Test]
+        public void GetPackageWithoutTransactionTimezoneKeepsUtcExpiryDate()
+        {
+            clientMock.Setup(c => c.Get("http://baseurl/packages/pkg1")).Returns(PackageJsonWithDue("pkg1", "2026-10-10T15:58:47Z"));
+
+            DocumentPackage documentPackage = packageService.GetPackageWithOptions(new PackageId("pkg1"), null);
+
+            Assert.IsNull(documentPackage.ExpiryDateWithOffset);
+            Assert.AreEqual(new DateTime(2026, 10, 10, 15, 58, 47, DateTimeKind.Utc), documentPackage.ExpiryDate.Value.ToUniversalTime());
+        }
+
+        [Test]
+        public void GetPackageSendsOnlyTheOptionsThatAreSet()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns(PackageJsonWithDue("pkg1", "2026-10-10T15:58:47Z"));
+
+            packageService.GetPackageWithOptions(new PackageId("pkg1"), PackageRetrievalOptionsBuilder.NewPackageRetrievalOptions()
+                .WithTransactionTimezone()
+                .WithExtensions(DocumentPackageRequestExtension.ALERTS)
+                .Build());
+
+            VerifyGetUrlIgnoringParamOrder("http://baseurl/packages/pkg1?extensions=ALERTS&useTransactionTimezone=true");
+        }
+
+        [Test]
+        public void GetPackageSendsRawSignatureCapture()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns(PackageJsonWithDue("pkg1", "2026-10-10T15:58:47Z"));
+
+            packageService.GetPackageWithOptions(new PackageId("pkg1"),
+                PackageRetrievalOptionsBuilder.NewPackageRetrievalOptions().WithRawSignatureCapture().Build());
+
+            clientMock.Verify(c => c.Get("http://baseurl/packages/pkg1?rawSignatureCapture=true"));
+        }
+
+        [Test]
+        public void GetPackageWithOptionsSendsExtensionsAsDeprecatedGetPackage()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns(PackageJsonWithDue("pkg1", "2026-10-10T15:58:47Z"));
+
+            packageService.GetPackage(new PackageId("pkg1"),
+                new HashSet<DocumentPackageRequestExtension> { DocumentPackageRequestExtension.ALERTS });
+            packageService.GetPackageWithOptions(new PackageId("pkg1"),
+                PackageRetrievalOptionsBuilder.NewPackageRetrievalOptions().WithExtensions(DocumentPackageRequestExtension.ALERTS).Build());
+
+            clientMock.Verify(c => c.Get("http://baseurl/packages/pkg1?extensions=ALERTS"), Times.Exactly(2));
+        }
+
+        [Test]
+        public void GetPackagesSendsPageBoundsAndConvertsValues()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>()))
+                .Returns("{\"results\":[" + PackageJsonWithDue("pkg1", "2026-10-10T19:28:47+03:30") + "],\"count\":1}");
+            PackageListOptions options = PackageListOptionsBuilder.NewPackageListOptions()
+                .WithStatus(DocumentPackageStatus.SENT)
+                .WithDateRange(new DateTime(2026, 10, 1, 10, 0, 0, DateTimeKind.Utc), null)
+                .WithTransactionTimezone()
+                .Build();
+
+            Page<DocumentPackage> page = packageService.GetPackagesWithOptions(new PageRequest(1, 5), options);
+
+            VerifyGetUrlIgnoringParamOrder("http://baseurl/packages?from=1&to=5&query=SENT"
+                + "&startDate=2026-10-01T10%3A00%3A00Z&useTransactionTimezone=true");
+            DocumentPackage listed = null;
+            foreach (DocumentPackage documentPackage in page)
+            {
+                listed = documentPackage;
+            }
+            Assert.AreEqual(new TimeSpan(3, 30, 0), listed.ExpiryDateWithOffset.Value.Offset);
+        }
+
+        [Test]
+        public void GetPackagesWithNullOrEmptyOptionsSendsOnlyPageBounds()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("{\"results\":[],\"count\":0}");
+
+            packageService.GetPackagesWithOptions(new PageRequest(1, 5), null);
+            packageService.GetPackagesWithOptions(new PageRequest(1, 5), PackageListOptionsBuilder.NewPackageListOptions().Build());
+
+            VerifyGetUrlIgnoringParamOrder("http://baseurl/packages?from=1&to=5", 2);
+        }
+
+        [Test]
+        public void GetPackagesSendsTemplateTypeAndVisibility()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("{\"results\":[],\"count\":0}");
+
+            packageService.GetPackagesWithOptions(new PageRequest(1, 5),
+                PackageListOptionsBuilder.NewPackageListOptions().ForTemplates().WithVisibility(Visibility.ACCOUNT).Build());
+
+            VerifyGetUrlIgnoringParamOrder("http://baseurl/packages?from=1&to=5&type=template&visibility=ACCOUNT");
+        }
+
+        [Test]
+        public void GetPackagesSendsOnlyEndDateForOpenStartRange()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("{\"results\":[],\"count\":0}");
+            PackageListOptions options = PackageListOptionsBuilder.NewPackageListOptions()
+                .WithDateRange(null, new DateTime(2026, 10, 2, 10, 0, 0, DateTimeKind.Utc))
+                .Build();
+
+            packageService.GetPackagesWithOptions(new PageRequest(1, 5), options);
+
+            VerifyGetUrlIgnoringParamOrder("http://baseurl/packages?from=1&to=5&endDate=2026-10-02T10%3A00%3A00Z");
+        }
+
+        [Test]
+        public void GetPackagesUrlEncodesStatus()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("{\"results\":[],\"count\":0}");
+
+            packageService.GetPackagesWithOptions(new PageRequest(1, 5),
+                PackageListOptionsBuilder.NewPackageListOptions().WithStatus("a&b").Build());
+
+            VerifyGetUrlIgnoringParamOrder("http://baseurl/packages?from=1&to=5&query=a%26b");
+        }
+
+        [Test]
+        public void GetPackagesKeepsCauseWhenResponseCannotBeRead()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("not json");
+
+            OssException e = Assert.Throws<OssException>(() => packageService.GetPackagesWithOptions(new PageRequest(1, 5), null));
+
+            Assert.IsNotNull(e.InnerException);
+        }
+
+#pragma warning disable 618
+        [Test]
+        public void DeprecatedGetPackagesStillSendsSameUrl()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("{\"results\":[],\"count\":0}");
+
+            packageService.GetPackages(DocumentPackageStatus.SENT, new PageRequest(1, 5));
+
+            clientMock.Verify(c => c.Get("http://baseurl/packages?query=SENT&from=1&to=5"));
+        }
+
+        [Test]
+        public void GetPackagesWithOptionsSendsSameStatusAsDeprecatedGetPackages()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("{\"results\":[],\"count\":0}");
+
+            packageService.GetPackagesWithOptions(new PageRequest(1, 5),
+                PackageListOptionsBuilder.NewPackageListOptions().WithStatus(DocumentPackageStatus.SENT).Build());
+
+            VerifyGetUrlIgnoringParamOrder("http://baseurl/packages?query=SENT&from=1&to=5");
+        }
+
+        [Test]
+        public void DeprecatedGetTemplatesStillSendsSameParams()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("{\"results\":[],\"count\":0}");
+
+            packageService.GetTemplates(new PageRequest(1, 5), Visibility.SENDER);
+            packageService.GetTemplates(new PageRequest(1, 5));
+
+            clientMock.Verify(c => c.Get("http://baseurl/packages?type=template&from=1&to=5&visibility=SENDER"));
+            clientMock.Verify(c => c.Get("http://baseurl/packages?type=template&from=1&to=5"));
+        }
+
+        [Test]
+        public void DeprecatedGetUpdatedPackagesWithinDateRangeStillSendsSameUrl()
+        {
+            clientMock.Setup(c => c.Get(It.IsAny<string>())).Returns("{\"results\":[],\"count\":0}");
+
+            packageService.GetUpdatedPackagesWithinDateRange(DocumentPackageStatus.SENT, new PageRequest(1, 5),
+                new DateTime(2026, 10, 1, 10, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 2, 10, 0, 0, DateTimeKind.Utc));
+
+            clientMock.Verify(c => c.Get("http://baseurl/packages?query=SENT&from=1&to=5"
+                + "&startDate=2026-10-01T10:00:00Z&endDate=2026-10-02T10:00:00Z"));
+        }
+#pragma warning restore 618
+
+        [Test]
+        public void PackageDeserializationKeepsDueOffset()
+        {
+            Package apiPackage = JsonConvert.DeserializeObject<Package>(PackageJsonWithDue("pkg1", "2026-10-10T19:28:47+03:30"), OssClientSettings());
+
+            Assert.AreEqual(new DateTime(2026, 10, 10, 15, 58, 47, DateTimeKind.Utc), apiPackage.Due);
+            Assert.AreEqual(DateTimeKind.Utc, apiPackage.Due.Value.Kind);
+            Assert.AreEqual(new TimeSpan(3, 30, 0), apiPackage.DueWithOffset.Value.Offset);
+        }
+
+        [Test]
+        public void PackageDeserializationOfUtcDueHasNoOffset()
+        {
+            Package apiPackage = JsonConvert.DeserializeObject<Package>(PackageJsonWithDue("pkg1", "2026-10-10T15:58:47Z"), OssClientSettings());
+
+            Assert.AreEqual(new DateTime(2026, 10, 10, 15, 58, 47, DateTimeKind.Utc), apiPackage.Due);
+            Assert.IsNull(apiPackage.DueWithOffset);
+        }
+
+        [Test]
+        public void PackageDeserializationWithoutDueLeavesItNull()
+        {
+            Package apiPackage = JsonConvert.DeserializeObject<Package>("{\"id\":\"pkg1\",\"due\":null}", OssClientSettings());
+
+            Assert.IsNull(apiPackage.Due);
+            Assert.IsNull(apiPackage.DueWithOffset);
+        }
+
+        [Test]
+        public void PackageSerializationKeepsDueInUtc()
+        {
+            Package apiPackage = JsonConvert.DeserializeObject<Package>(PackageJsonWithDue("pkg1", "2026-10-10T19:28:47+03:30"), OssClientSettings());
+
+            StringAssert.Contains("\"due\":\"2026-10-10T15:58:47Z\"", JsonConvert.SerializeObject(apiPackage, OssClientSettings()));
+        }
+
+        [Test]
+        public void PackageSerializationWritesDueAsBefore()
+        {
+            DateTime due = new DateTime(2026, 10, 10, 15, 58, 47, 123, DateTimeKind.Local);
+            Package apiPackage = new Package { Id = "pkg1", Due = due };
+
+            string json = JsonConvert.SerializeObject(apiPackage, OssClientSettings());
+
+            // The same value the serializer wrote when "due" was bound to the DateTime property
+            string expected = JsonConvert.SerializeObject(new { due = (DateTime?) due }, OssClientSettings());
+            StringAssert.Contains(expected.Trim('{', '}'), json);
+        }
+
+        [Test]
+        public void PackageSerializationOmitsNullDue()
+        {
+            StringAssert.DoesNotContain("\"due\"", JsonConvert.SerializeObject(new Package { Id = "pkg1" }, OssClientSettings()));
+        }
+
+        [Test]
+        public void SetDueClearsOffsetFromServer()
+        {
+            Package apiPackage = JsonConvert.DeserializeObject<Package>(PackageJsonWithDue("pkg1", "2026-10-10T19:28:47+03:30"), OssClientSettings());
+
+            apiPackage.Due = DateTime.UtcNow;
+
+            Assert.IsNull(apiPackage.DueWithOffset);
+        }
+
+        private void VerifyGetUrlIgnoringParamOrder(string expectedUrl, int wantedNumberOfCalls = 1)
+        {
+            var urls = new List<string>();
+            clientMock.Verify(c => c.Get(Capture.In(urls)), Times.Exactly(wantedNumberOfCalls));
+            foreach (string actualUrl in urls)
+            {
+                Assert.AreEqual(WithSortedParams(expectedUrl), WithSortedParams(actualUrl));
+            }
+        }
+
+        private static string WithSortedParams(string url)
+        {
+            string[] pathAndQuery = url.Split(new[] { '?' }, 2);
+            if (pathAndQuery.Length == 1)
+            {
+                return url;
+            }
+            string[] parameters = pathAndQuery[1].Split('&');
+            Array.Sort(parameters, StringComparer.Ordinal);
+            return pathAndQuery[0] + "?" + string.Join("&", parameters);
+        }
+
+        private static string PackageJsonWithDue(string packageUid, string due) =>
+            "{\"id\":\"" + packageUid + "\",\"name\":\"Test Package\",\"autocomplete\":true,\"status\":\"DRAFT\",\"due\":\"" + due
+            + "\",\"timezoneId\":\"Asia/Tehran\"}";
+
+        // The settings OssClient uses
+        private static JsonSerializerSettings OssClientSettings() =>
+            new JsonSerializerSettings
+            {
+                NullValueHandling = NullValueHandling.Ignore,
+                DateTimeZoneHandling = DateTimeZoneHandling.Utc
+            };
 
         private static string BuildRoleMetadataPath(string packageUid, string roleId) =>
             new UrlTemplate(BaseUrl).UrlFor(UrlTemplate.ROLE_METADATA_PATH)

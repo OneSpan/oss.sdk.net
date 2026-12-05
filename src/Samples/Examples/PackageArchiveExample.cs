@@ -15,7 +15,8 @@ namespace SDK.Examples
 
         override public void Execute()
         {
-			Page<DocumentPackage> packages = ossClient.PackageService.GetPackages (DocumentPackageStatus.COMPLETED, new PageRequest(1, 20));
+			Page<DocumentPackage> packages = ossClient.PackageService.GetPackagesWithOptions (new PageRequest(1, 20),
+				PackageListOptionsBuilder.NewPackageListOptions().WithStatus(DocumentPackageStatus.COMPLETED).Build());
 			DocumentPackage completedPackage = packages.NumberOfElements > 0 ? packages.Results[0] : null;
 
 			if (completedPackage != null)
