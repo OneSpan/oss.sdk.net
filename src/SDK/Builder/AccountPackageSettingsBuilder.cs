@@ -26,6 +26,7 @@ namespace OneSpanSign.Sdk
         private Nullable<bool> optionalNavigation;
         private Nullable<bool> showNseHelp;
         private Nullable<bool> showNseLogoInIframe;
+        private Nullable<bool> allowSpecifierDownload;
         private Nullable<bool> showNseOverview;
         private Nullable<bool> title;
         private Nullable<bool> progressBar;
@@ -262,6 +263,24 @@ namespace OneSpanSign.Sdk
             return this;
         }
 
+        /// <summary>
+        /// New transactions of the account show the download controls on the Specify Recipients page by default.
+        /// It is not an access control.
+        /// </summary>
+        public AccountPackageSettingsBuilder WithAllowSpecifierDownload() {
+            this.allowSpecifierDownload = true;
+            return this;
+        }
+
+        /// <summary>
+        /// New transactions of the account hide the download controls on the Specify Recipients page by default.
+        /// It is not an access control.
+        /// </summary>
+        public AccountPackageSettingsBuilder WithoutAllowSpecifierDownload() {
+            this.allowSpecifierDownload = false;
+            return this;
+        }
+
         public AccountPackageSettingsBuilder WithShowNseOverview() {
             this.showNseOverview = true;
             return this;
@@ -356,6 +375,7 @@ namespace OneSpanSign.Sdk
             result.OptionalNavigation = optionalNavigation;
             result.ShowNseHelp = showNseHelp;
             result.ShowNseLogoInIframe = showNseLogoInIframe;
+            result.AllowSpecifierDownload = allowSpecifierDownload;
             result.ShowNseOverview = showNseOverview;
             result.Title = title;
             result.ProgressBar = progressBar;
