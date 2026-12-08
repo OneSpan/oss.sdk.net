@@ -191,6 +191,22 @@ namespace SDK.Tests.Services
         }
 
         [Test]
+        public void DownloadAllAttachmentFilesForSignerWithoutEmailAndIdThrowsWhenPackageSignersHaveNoIds()
+        {
+            DocumentPackage sdkPackage = PackageBuilder.NewPackageNamed("package")
+                .WithID(new PackageId(PackageUidValue))
+                .WithSigner(SignerBuilder.NewSignerWithoutEmail().WithFirstName("John").WithLastName("Smith"))
+                .WithSigner(SignerBuilder.NewSignerWithoutEmail().WithFirstName("Jane").WithLastName("Doe"))
+                .Build();
+            Signer signerWithoutId = SignerBuilder.NewSignerWithoutEmail()
+                .WithFirstName("John").WithLastName("Smith").Build();
+
+            Assert.Throws<OssException>(
+                () => service.DownloadAllAttachmentFilesForSignerInPackage(sdkPackage, signerWithoutId));
+            clientMock.Verify(c => c.GetBytes(It.IsAny<string>()), Times.Never);
+        }
+
+        [Test]
         public void DownloadAllAttachmentFilesForSignerWithoutEmailNotInPackageThrows()
         {
             DocumentPackage sdkPackage = PackageWithTwoSignersWithoutEmail();
