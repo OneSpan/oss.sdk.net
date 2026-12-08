@@ -164,18 +164,29 @@ namespace OneSpanSign.Sdk
                     }
                 }
             }
+
+            // An empty role id requests /attachment/zip/, which returns every signer's attachments.
+            if (string.IsNullOrEmpty(roleId) && string.IsNullOrEmpty(signer.Email))
+            {
+                throw new OssException("Could not download all attachments for the signer in the package. Signer not found in package.", null);
+            }
             return DownloadAllAttachmentsForSignerInPackage(sdkPackage.Id.Id, roleId);
         }
 
-        // Email alone is ambiguous: signers may share an email, or have none.
+        // Match by email; compare ids only for a signer without email.
         private static bool IsSameSigner(Signer signer, OneSpanSign.API.Signer apiSigner)
         {
-            bool sameEmail = string.Equals(signer.Email, apiSigner.Email, StringComparison.OrdinalIgnoreCase);
-            if (!string.IsNullOrEmpty(signer.Id))
+            if (apiSigner == null)
             {
-                return sameEmail && signer.Id.Equals(apiSigner.Id);
+                return false;
             }
-            return sameEmail;
+            if (!string.IsNullOrEmpty(signer.Email))
+            {
+                return signer.Email.Equals(apiSigner.Email);
+            }
+            return string.IsNullOrEmpty(apiSigner.Email)
+                && !string.IsNullOrEmpty(signer.Id)
+                && signer.Id.Equals(apiSigner.Id);
         }
 
         private DownloadedFile DownloadAllAttachmentsForSignerInPackage(string packageId, string roleId)
