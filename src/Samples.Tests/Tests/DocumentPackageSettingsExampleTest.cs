@@ -52,6 +52,7 @@ namespace SDK.Examples
             Assert.IsTrue (result.Settings.ShowNseHelp.Value);
             Assert.IsTrue (result.Settings.ShowNseOverview.Value);
             Assert.IsTrue (result.Settings.ShowNseLogoInIframe.Value);
+            Assert.IsTrue (result.Settings.AllowSpecifierDownload.Value);
 
             Assert.AreEqual (example.MAX_ATTACHMENT_FILES, result.Settings.MaxAttachmentFiles.Value);
         }

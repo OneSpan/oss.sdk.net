@@ -57,6 +57,7 @@ namespace SDK.Examples
                               .WithShowNseHelp()
                               .WithShowNseOverview()
 				              .WithShowNseLogoInIframe()
+				              .WithAllowSpecifierDownload()
 				              .WithCeremonyLayoutSettings(CeremonyLayoutSettingsBuilder.NewCeremonyLayoutSettings()
                                             .WithoutGlobalConfirmButton()
                                             .WithoutGlobalDownloadButton()
