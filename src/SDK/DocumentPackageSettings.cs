@@ -162,6 +162,20 @@ namespace OneSpanSign.Sdk
             set { showNseLogoInIframe = value; }
         }
 
+        private Nullable<bool> allowSpecifierDownload = null;
+
+        /// <summary>
+        /// Shows or hides the download controls on the Specify Recipients page, where a specifier
+        /// downloads one document or all documents of the transaction. It is not an access control: it does
+        /// not change who can call the download API.
+        /// DEFAULT: null, the setting is not sent.
+        /// </summary>
+        public Nullable<bool> AllowSpecifierDownload
+        {
+            get { return allowSpecifierDownload; }
+            set { allowSpecifierDownload = value; }
+        }
+
         private List<string> declineReasons = new List<string> ();
 
         public List<string> DeclineReasons 
@@ -341,6 +355,9 @@ namespace OneSpanSign.Sdk
 
             if (showNseLogoInIframe != null)
                 ceremonySettings.ShowNseLogoInIframe = showNseLogoInIframe.Value;
+
+            if (allowSpecifierDownload != null)
+                ceremonySettings.AllowSpecifierDownload = allowSpecifierDownload.Value;
             
             foreach (string declineReason in declineReasons)
                 ceremonySettings.DeclineReasons.Add (declineReason);

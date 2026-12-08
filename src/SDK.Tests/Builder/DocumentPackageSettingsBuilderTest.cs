@@ -147,6 +147,23 @@ namespace SDK.Tests
             Assert.IsFalse (without.ShowNseLogoInIframe.Value);
         }
 
+        [Test]
+        public void AllowSpecifierDownload()
+        {
+            DocumentPackageSettingsBuilder builder = DocumentPackageSettingsBuilder.NewDocumentPackageSettings ();
+            DocumentPackageSettings unset = builder.Build ();
+            Assert.IsFalse (unset.AllowSpecifierDownload.HasValue);
+            Assert.IsNull (unset.toAPIPackageSettings ().Ceremony.AllowSpecifierDownload);
+            DocumentPackageSettings with = builder.WithAllowSpecifierDownload ().Build ();
+            Assert.IsTrue (with.AllowSpecifierDownload.HasValue);
+            Assert.IsTrue (with.AllowSpecifierDownload.Value);
+            Assert.IsTrue (with.toAPIPackageSettings ().Ceremony.AllowSpecifierDownload.Value);
+            DocumentPackageSettings without = builder.WithoutAllowSpecifierDownload ().Build ();
+            Assert.IsTrue (without.AllowSpecifierDownload.HasValue);
+            Assert.IsFalse (without.AllowSpecifierDownload.Value);
+            Assert.IsFalse (without.toAPIPackageSettings ().Ceremony.AllowSpecifierDownload.Value);
+        }
+
     }
 }
 
