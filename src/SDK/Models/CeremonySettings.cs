@@ -134,6 +134,11 @@ namespace OneSpanSign.API
         public Nullable<bool> ShowNseLogoInIframe {
             get; set;
         }
+
+        [JsonProperty ("allowSpecifierDownload")]
+        public Nullable<bool> AllowSpecifierDownload {
+            get; set;
+        }
         
         [JsonProperty("documentToolbarOptions")]
         public DocumentToolbarOptions DocumentToolbarOptions
