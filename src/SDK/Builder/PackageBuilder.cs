@@ -24,6 +24,7 @@ namespace OneSpanSign.Sdk.Builder
         private DocumentPackageAttributes attributes;
         private IList<Message> messages = new List<Message>();
         private Nullable<Boolean> notarized;
+        private string notaryRoleId;
         private bool trashed;
         private string timezoneId;
         private Visibility visibility;
@@ -180,6 +181,15 @@ namespace OneSpanSign.Sdk.Builder
             return this;
         }
 
+        /// <summary>
+        /// Sets the notary of a notarized package.
+        /// </summary>
+        /// <param name="notaryRoleId">The id of the notary's role: the custom id of the signer who is the notary.</param>
+        public PackageBuilder WithNotaryRoleId(string notaryRoleId) {
+            this.notaryRoleId = notaryRoleId;
+            return this;
+        }
+
         public PackageBuilder WithTrashed(bool trashed) {
             this.trashed = trashed;
             return this;
@@ -208,6 +218,7 @@ namespace OneSpanSign.Sdk.Builder
             package.Attributes = attributes;
             package.Messages = messages;
             package.Notarized = notarized;
+            package.NotaryRoleId = notaryRoleId;
             package.Trashed = trashed;
             package.TimezoneId = timezoneId;
 

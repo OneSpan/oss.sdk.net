@@ -66,6 +66,8 @@ namespace SDK.Tests
             Assert.AreEqual(apiPackage1.Messages[0].To[0].Email, sdkPackage1.Messages[0].To["email2@email.com"].Email);
             Assert.AreEqual(apiPackage1.Sender.Email, sdkPackage1.SenderInfo.Email);
             Assert.AreEqual(apiPackage1.Created, sdkPackage1.CreatedDate);
+            Assert.AreEqual(apiPackage1.Notarized, sdkPackage1.Notarized);
+            Assert.AreEqual(apiPackage1.NotaryRoleId, sdkPackage1.NotaryRoleId);
 
         }
 
@@ -83,6 +85,20 @@ namespace SDK.Tests
 			Assert.AreEqual(apiPackage1.Language, sdkPackage1.Language.ToString());
 			Assert.AreEqual(apiPackage1.Due, sdkPackage1.ExpiryDate);
 			Assert.AreEqual(apiPackage1.Status, sdkPackage1.Status.getApiValue());
+			Assert.AreEqual(apiPackage1.Notarized, sdkPackage1.Notarized);
+			Assert.AreEqual(apiPackage1.NotaryRoleId, sdkPackage1.NotaryRoleId);
+		}
+
+		// The API gives an empty notary role id to a package with no notary. The SDK package then has none.
+		[Test()]
+		public void ConvertAPIPackageWithNoNotaryToSDKLeavesTheNotaryRoleIdNull()
+		{
+			apiPackage1 = CreateTypicalAPIPackage();
+			apiPackage1.NotaryRoleId = "";
+
+			sdkPackage1 = new DocumentPackageConverter(apiPackage1).ToSDKPackage();
+
+			Assert.IsNull(sdkPackage1.NotaryRoleId);
 		}
 
 		private const string FIRST_SIGNER_ID = "firstSignerWithoutEmail";
@@ -352,6 +368,8 @@ namespace SDK.Tests
 				.DescribedAs("typical description")
 				.WithEmailMessage("typical email message")
 				.WithLanguage(CultureInfo.GetCultureInfo("zh-CN"))
+				.WithNotarized(true)
+				.WithNotaryRoleId("notaryRoleId")
 				.Build();
 
 			return sdkDocumentPackage;
@@ -399,7 +417,9 @@ namespace SDK.Tests
                 Name = "API package name",
                 Status = DocumentPackageStatus.DRAFT.getApiValue(),
                 Created = DateTime.Now,
-                Sender = sender
+                Sender = sender,
+                Notarized = true,
+                NotaryRoleId = "notaryRoleId"
             };
             apiPackage.AddMessage(apiMessage);
 

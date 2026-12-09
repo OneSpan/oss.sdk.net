@@ -196,6 +196,12 @@ namespace OneSpanSign.Sdk
             set;
         }
 
+        public string NotaryRoleId
+        {
+            get;
+            set;
+        }
+
         public bool Trashed
         {
             get;

@@ -48,6 +48,7 @@ namespace OneSpanSign.Sdk
                 ceremonySettings.AttachmentFlow = sdkSettings.AttachmentFlow.Value.ToString();
             ceremonySettings.ShowNseOverview = sdkSettings.ShowNseOverview;
             ceremonySettings.ShowNseLogoInIframe = sdkSettings.ShowNseLogoInIframe;
+            ceremonySettings.RemoteOnlineNotarization = sdkSettings.RemoteOnlineNotarization;
 
             if (sdkSettings.EnableFirstAffidavit.HasValue) {
                 ceremonySettings.DisableFirstInPersonAffidavit = !sdkSettings.EnableFirstAffidavit;
@@ -183,6 +184,9 @@ namespace OneSpanSign.Sdk
 
                 if (apiSettings.Ceremony.ShowNseLogoInIframe.HasValue)
                     builder = (apiSettings.Ceremony.ShowNseLogoInIframe.Value ? builder.WithShowNseLogoInIframe()  : builder.WithoutShowNseLogoInIframe() );
+
+                if (apiSettings.Ceremony.RemoteOnlineNotarization.HasValue)
+                    builder = (apiSettings.Ceremony.RemoteOnlineNotarization.Value ? builder.WithRemoteOnlineNotarization() : builder.WithoutRemoteOnlineNotarization());
  
                 foreach (string declineReason in apiSettings.Ceremony.DeclineReasons)
                 {

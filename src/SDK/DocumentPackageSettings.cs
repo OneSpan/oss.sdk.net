@@ -162,6 +162,14 @@ namespace OneSpanSign.Sdk
             set { showNseLogoInIframe = value; }
         }
 
+        private Nullable<bool> remoteOnlineNotarization = null;
+
+        public Nullable<bool> RemoteOnlineNotarization
+        {
+            get { return remoteOnlineNotarization; }
+            set { remoteOnlineNotarization = value; }
+        }
+
         private List<string> declineReasons = new List<string> ();
 
         public List<string> DeclineReasons 
@@ -341,6 +349,9 @@ namespace OneSpanSign.Sdk
 
             if (showNseLogoInIframe != null)
                 ceremonySettings.ShowNseLogoInIframe = showNseLogoInIframe.Value;
+
+            if (remoteOnlineNotarization != null)
+                ceremonySettings.RemoteOnlineNotarization = remoteOnlineNotarization.Value;
             
             foreach (string declineReason in declineReasons)
                 ceremonySettings.DeclineReasons.Add (declineReason);
