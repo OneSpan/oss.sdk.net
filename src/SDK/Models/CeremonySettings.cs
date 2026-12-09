@@ -134,6 +134,11 @@ namespace OneSpanSign.API
         public Nullable<bool> ShowNseLogoInIframe {
             get; set;
         }
+
+        [JsonProperty ("remoteOnlineNotarization")]
+        public Nullable<bool> RemoteOnlineNotarization {
+            get; set;
+        }
         
         [JsonProperty("documentToolbarOptions")]
         public DocumentToolbarOptions DocumentToolbarOptions

@@ -34,6 +34,7 @@ namespace OneSpanSign.Sdk
         private Nullable<bool> showNseHelp = null;
         private Nullable<bool> showNseOverview = null;
         private Nullable<bool> showNseLogoInIframe = null;
+        private Nullable<bool> remoteOnlineNotarization = null;
 
         private string linkText = null;
         private string linkTooltip = null;
@@ -252,6 +253,24 @@ namespace OneSpanSign.Sdk
             return this;
         }
 
+        /// <summary>
+        /// Makes a notarized package a Remote Online Notarization (RON).
+        /// </summary>
+        public DocumentPackageSettingsBuilder WithRemoteOnlineNotarization ()
+        {
+            remoteOnlineNotarization = true;
+            return this;
+        }
+
+        /// <summary>
+        /// The package is not a Remote Online Notarization (RON).
+        /// </summary>
+        public DocumentPackageSettingsBuilder WithoutRemoteOnlineNotarization ()
+        {
+            remoteOnlineNotarization = false;
+            return this;
+        }
+
         public DocumentPackageSettingsBuilder WithCaptureText ()
         {
             hideCaptureText = false;
@@ -439,6 +458,7 @@ namespace OneSpanSign.Sdk
             result.AttachmentFlow = attachmentFlow;
             result.ShowNseOverview = showNseOverview;
             result.ShowNseLogoInIframe = showNseLogoInIframe;
+            result.RemoteOnlineNotarization = remoteOnlineNotarization;
 
             result.CeremonyLayoutSettings = ceremonyLayoutSettings;
             foreach (IntegrationFrameworkWorkflow ifWorkflow in integrationFrameworkWorkflows)
