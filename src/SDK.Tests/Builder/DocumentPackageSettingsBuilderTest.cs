@@ -147,6 +147,20 @@ namespace SDK.Tests
             Assert.IsFalse (without.ShowNseLogoInIframe.Value);
         }
 
+        [Test]
+        public void RemoteOnlineNotarization()
+        {
+            DocumentPackageSettingsBuilder builder = DocumentPackageSettingsBuilder.NewDocumentPackageSettings ();
+            DocumentPackageSettings unset = builder.Build ();
+            Assert.IsFalse (unset.RemoteOnlineNotarization.HasValue);
+            DocumentPackageSettings with = builder.WithRemoteOnlineNotarization ().Build ();
+            Assert.IsTrue (with.RemoteOnlineNotarization.HasValue);
+            Assert.IsTrue (with.RemoteOnlineNotarization.Value);
+            DocumentPackageSettings without = builder.WithoutRemoteOnlineNotarization ().Build ();
+            Assert.IsTrue (without.RemoteOnlineNotarization.HasValue);
+            Assert.IsFalse (without.RemoteOnlineNotarization.Value);
+        }
+
     }
 }
 
