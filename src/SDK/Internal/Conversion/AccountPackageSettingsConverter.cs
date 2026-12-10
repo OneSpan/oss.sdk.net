@@ -46,7 +46,7 @@ namespace OneSpanSign.Sdk
 			result.OptionalNavigation = sdkAccountPackageSettings.OptionalNavigation;
 			result.ShowNseHelp = sdkAccountPackageSettings.ShowNseHelp;
 			result.ShowNseLogoInIframe = sdkAccountPackageSettings.ShowNseLogoInIframe;
-			result.AllowSpecifierDownload = sdkAccountPackageSettings.AllowSpecifierDownload;
+			result.ShowSpecifierDownload = sdkAccountPackageSettings.ShowSpecifierDownload;
 			result.ShowNseOverview = sdkAccountPackageSettings.ShowNseOverview;
 			
             return result;
@@ -82,7 +82,7 @@ namespace OneSpanSign.Sdk
 			result.OptionalNavigation = apiAccountPackageSettings.OptionalNavigation;
 			result.ShowNseHelp = apiAccountPackageSettings.ShowNseHelp;
 			result.ShowNseLogoInIframe = apiAccountPackageSettings.ShowNseLogoInIframe;
-			result.AllowSpecifierDownload = apiAccountPackageSettings.AllowSpecifierDownload;
+			result.ShowSpecifierDownload = apiAccountPackageSettings.ShowSpecifierDownload;
 			result.ShowNseOverview = apiAccountPackageSettings.ShowNseOverview;
 
 			return result;

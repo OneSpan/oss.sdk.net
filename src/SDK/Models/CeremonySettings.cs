@@ -135,8 +135,8 @@ namespace OneSpanSign.API
             get; set;
         }
 
-        [JsonProperty ("allowSpecifierDownload")]
-        public Nullable<bool> AllowSpecifierDownload {
+        [JsonProperty ("showSpecifierDownload")]
+        public Nullable<bool> ShowSpecifierDownload {
             get; set;
         }
         

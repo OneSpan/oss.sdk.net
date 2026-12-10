@@ -29,7 +29,7 @@ namespace OneSpanSign.Sdk
         private Nullable<bool> optionalNavigation;
         private Nullable<bool> showNseHelp;
         private Nullable<bool> showNseLogoInIframe;
-        private Nullable<bool> allowSpecifierDownload;
+        private Nullable<bool> showSpecifierDownload;
         private Nullable<bool> showNseOverview;
         private Nullable<bool> title;
         private Nullable<bool> progressBar;
@@ -303,18 +303,18 @@ namespace OneSpanSign.Sdk
         }
 
         /// <summary>
-        /// The account default of AllowSpecifierDownload for new transactions: it shows or hides the download
+        /// The account default of ShowSpecifierDownload for new transactions: it shows or hides the download
         /// controls on the Specify Recipients page. It is not an access control.
         /// </summary>
-        public Nullable<bool> AllowSpecifierDownload
+        public Nullable<bool> ShowSpecifierDownload
         {
             get
             {
-                return allowSpecifierDownload;
+                return showSpecifierDownload;
             }
             set
             {
-                allowSpecifierDownload = value;
+                showSpecifierDownload = value;
             }
         }
         

@@ -148,20 +148,20 @@ namespace SDK.Tests
         }
 
         [Test]
-        public void AllowSpecifierDownload()
+        public void ShowSpecifierDownload()
         {
             DocumentPackageSettingsBuilder builder = DocumentPackageSettingsBuilder.NewDocumentPackageSettings ();
             DocumentPackageSettings unset = builder.Build ();
-            Assert.IsFalse (unset.AllowSpecifierDownload.HasValue);
-            Assert.IsNull (unset.toAPIPackageSettings ().Ceremony.AllowSpecifierDownload);
-            DocumentPackageSettings with = builder.WithAllowSpecifierDownload ().Build ();
-            Assert.IsTrue (with.AllowSpecifierDownload.HasValue);
-            Assert.IsTrue (with.AllowSpecifierDownload.Value);
-            Assert.IsTrue (with.toAPIPackageSettings ().Ceremony.AllowSpecifierDownload.Value);
-            DocumentPackageSettings without = builder.WithoutAllowSpecifierDownload ().Build ();
-            Assert.IsTrue (without.AllowSpecifierDownload.HasValue);
-            Assert.IsFalse (without.AllowSpecifierDownload.Value);
-            Assert.IsFalse (without.toAPIPackageSettings ().Ceremony.AllowSpecifierDownload.Value);
+            Assert.IsFalse (unset.ShowSpecifierDownload.HasValue);
+            Assert.IsNull (unset.toAPIPackageSettings ().Ceremony.ShowSpecifierDownload);
+            DocumentPackageSettings with = builder.WithShowSpecifierDownload ().Build ();
+            Assert.IsTrue (with.ShowSpecifierDownload.HasValue);
+            Assert.IsTrue (with.ShowSpecifierDownload.Value);
+            Assert.IsTrue (with.toAPIPackageSettings ().Ceremony.ShowSpecifierDownload.Value);
+            DocumentPackageSettings without = builder.WithoutShowSpecifierDownload ().Build ();
+            Assert.IsTrue (without.ShowSpecifierDownload.HasValue);
+            Assert.IsFalse (without.ShowSpecifierDownload.Value);
+            Assert.IsFalse (without.toAPIPackageSettings ().Ceremony.ShowSpecifierDownload.Value);
         }
 
     }

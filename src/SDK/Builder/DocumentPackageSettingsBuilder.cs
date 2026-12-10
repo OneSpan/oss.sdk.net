@@ -34,7 +34,7 @@ namespace OneSpanSign.Sdk
         private Nullable<bool> showNseHelp = null;
         private Nullable<bool> showNseOverview = null;
         private Nullable<bool> showNseLogoInIframe = null;
-        private Nullable<bool> allowSpecifierDownload = null;
+        private Nullable<bool> showSpecifierDownload = null;
 
         private string linkText = null;
         private string linkTooltip = null;
@@ -256,18 +256,18 @@ namespace OneSpanSign.Sdk
         /// <summary>
         /// Shows the download controls on the Specify Recipients page. It is not an access control.
         /// </summary>
-        public DocumentPackageSettingsBuilder WithAllowSpecifierDownload ()
+        public DocumentPackageSettingsBuilder WithShowSpecifierDownload ()
         {
-            allowSpecifierDownload = true;
+            showSpecifierDownload = true;
             return this;
         }
 
         /// <summary>
         /// Hides the download controls on the Specify Recipients page. It is not an access control.
         /// </summary>
-        public DocumentPackageSettingsBuilder WithoutAllowSpecifierDownload ()
+        public DocumentPackageSettingsBuilder WithoutShowSpecifierDownload ()
         {
-            allowSpecifierDownload = false;
+            showSpecifierDownload = false;
             return this;
         }
 
@@ -458,7 +458,7 @@ namespace OneSpanSign.Sdk
             result.AttachmentFlow = attachmentFlow;
             result.ShowNseOverview = showNseOverview;
             result.ShowNseLogoInIframe = showNseLogoInIframe;
-            result.AllowSpecifierDownload = allowSpecifierDownload;
+            result.ShowSpecifierDownload = showSpecifierDownload;
 
             result.CeremonyLayoutSettings = ceremonyLayoutSettings;
             foreach (IntegrationFrameworkWorkflow ifWorkflow in integrationFrameworkWorkflows)

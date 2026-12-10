@@ -162,7 +162,7 @@ namespace OneSpanSign.Sdk
             set { showNseLogoInIframe = value; }
         }
 
-        private Nullable<bool> allowSpecifierDownload = null;
+        private Nullable<bool> showSpecifierDownload = null;
 
         /// <summary>
         /// Shows or hides the download controls on the Specify Recipients page, where a specifier
@@ -170,10 +170,10 @@ namespace OneSpanSign.Sdk
         /// not change who can call the download API.
         /// DEFAULT: null, the setting is not sent.
         /// </summary>
-        public Nullable<bool> AllowSpecifierDownload
+        public Nullable<bool> ShowSpecifierDownload
         {
-            get { return allowSpecifierDownload; }
-            set { allowSpecifierDownload = value; }
+            get { return showSpecifierDownload; }
+            set { showSpecifierDownload = value; }
         }
 
         private List<string> declineReasons = new List<string> ();
@@ -356,8 +356,8 @@ namespace OneSpanSign.Sdk
             if (showNseLogoInIframe != null)
                 ceremonySettings.ShowNseLogoInIframe = showNseLogoInIframe.Value;
 
-            if (allowSpecifierDownload != null)
-                ceremonySettings.AllowSpecifierDownload = allowSpecifierDownload.Value;
+            if (showSpecifierDownload != null)
+                ceremonySettings.ShowSpecifierDownload = showSpecifierDownload.Value;
             
             foreach (string declineReason in declineReasons)
                 ceremonySettings.DeclineReasons.Add (declineReason);

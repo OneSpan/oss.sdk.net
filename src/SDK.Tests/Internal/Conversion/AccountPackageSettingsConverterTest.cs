@@ -24,74 +24,74 @@ namespace SDK.Tests
         public void ConvertSDKToAPI()
         {
             OneSpanSign.Sdk.AccountPackageSettings sdkSettings = AccountPackageSettingsBuilder.NewAccountPackageSettings()
-                .WithAllowSpecifierDownload()
+                .WithShowSpecifierDownload()
                 .WithShowNseLogoInIframe()
                 .Build();
 
             OneSpanSign.API.AccountPackageSettings apiSettings = new AccountPackageSettingsConverter(sdkSettings).ToAPIAccountPackageSettings();
 
             Assert.IsNotNull(apiSettings);
-            Assert.IsTrue(apiSettings.AllowSpecifierDownload.Value);
+            Assert.IsTrue(apiSettings.ShowSpecifierDownload.Value);
             Assert.IsTrue(apiSettings.ShowNseLogoInIframe.Value);
         }
 
         [Test()]
-        public void ConvertSDKToAPIWithoutAllowSpecifierDownload()
+        public void ConvertSDKToAPIWithoutShowSpecifierDownload()
         {
             OneSpanSign.Sdk.AccountPackageSettings sdkSettings = AccountPackageSettingsBuilder.NewAccountPackageSettings()
-                .WithoutAllowSpecifierDownload()
+                .WithoutShowSpecifierDownload()
                 .Build();
 
             OneSpanSign.API.AccountPackageSettings apiSettings = new AccountPackageSettingsConverter(sdkSettings).ToAPIAccountPackageSettings();
 
-            Assert.IsTrue(apiSettings.AllowSpecifierDownload.HasValue);
-            Assert.IsFalse(apiSettings.AllowSpecifierDownload.Value);
+            Assert.IsTrue(apiSettings.ShowSpecifierDownload.HasValue);
+            Assert.IsFalse(apiSettings.ShowSpecifierDownload.Value);
         }
 
         [Test()]
-        public void ConvertSDKToAPIUnsetAllowSpecifierDownload()
+        public void ConvertSDKToAPIUnsetShowSpecifierDownload()
         {
             OneSpanSign.Sdk.AccountPackageSettings sdkSettings = AccountPackageSettingsBuilder.NewAccountPackageSettings().Build();
 
             OneSpanSign.API.AccountPackageSettings apiSettings = new AccountPackageSettingsConverter(sdkSettings).ToAPIAccountPackageSettings();
 
-            Assert.IsFalse(apiSettings.AllowSpecifierDownload.HasValue);
+            Assert.IsFalse(apiSettings.ShowSpecifierDownload.HasValue);
         }
 
         [Test()]
         public void ConvertAPIToSDK()
         {
             OneSpanSign.API.AccountPackageSettings apiSettings = new OneSpanSign.API.AccountPackageSettings();
-            apiSettings.AllowSpecifierDownload = true;
+            apiSettings.ShowSpecifierDownload = true;
             apiSettings.ShowNseLogoInIframe = false;
 
             OneSpanSign.Sdk.AccountPackageSettings sdkSettings = new AccountPackageSettingsConverter(apiSettings).ToSDKAccountPackageSettings();
 
             Assert.IsNotNull(sdkSettings);
-            Assert.IsTrue(sdkSettings.AllowSpecifierDownload.Value);
+            Assert.IsTrue(sdkSettings.ShowSpecifierDownload.Value);
             Assert.IsFalse(sdkSettings.ShowNseLogoInIframe.Value);
         }
 
         [Test()]
-        public void ConvertAPIToSDKWithoutAllowSpecifierDownload()
+        public void ConvertAPIToSDKWithoutShowSpecifierDownload()
         {
             OneSpanSign.API.AccountPackageSettings apiSettings = new OneSpanSign.API.AccountPackageSettings();
-            apiSettings.AllowSpecifierDownload = false;
+            apiSettings.ShowSpecifierDownload = false;
 
             OneSpanSign.Sdk.AccountPackageSettings sdkSettings = new AccountPackageSettingsConverter(apiSettings).ToSDKAccountPackageSettings();
 
-            Assert.IsTrue(sdkSettings.AllowSpecifierDownload.HasValue);
-            Assert.IsFalse(sdkSettings.AllowSpecifierDownload.Value);
+            Assert.IsTrue(sdkSettings.ShowSpecifierDownload.HasValue);
+            Assert.IsFalse(sdkSettings.ShowSpecifierDownload.Value);
         }
 
         [Test()]
-        public void ConvertAPIToSDKUnsetAllowSpecifierDownload()
+        public void ConvertAPIToSDKUnsetShowSpecifierDownload()
         {
             OneSpanSign.API.AccountPackageSettings apiSettings = new OneSpanSign.API.AccountPackageSettings();
 
             OneSpanSign.Sdk.AccountPackageSettings sdkSettings = new AccountPackageSettingsConverter(apiSettings).ToSDKAccountPackageSettings();
 
-            Assert.IsFalse(sdkSettings.AllowSpecifierDownload.HasValue);
+            Assert.IsFalse(sdkSettings.ShowSpecifierDownload.HasValue);
         }
     }
 }
