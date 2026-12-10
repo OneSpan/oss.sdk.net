@@ -95,6 +95,11 @@ namespace OneSpanSign.Sdk
                 package.Notarized = sdkPackage.Notarized;
             }
 
+            if (sdkPackage.NotaryRoleId != null)
+            {
+                package.NotaryRoleId = sdkPackage.NotaryRoleId;
+            }
+
             package.Trashed = sdkPackage.Trashed;
 
             if (sdkPackage.Visibility != null)
@@ -185,6 +190,12 @@ namespace OneSpanSign.Sdk
             if (apiPackage.Notarized != null)
             {
                 packageBuilder.WithNotarized(apiPackage.Notarized);
+            }
+
+            // The API gives an empty id to a package with no notary
+            if (!string.IsNullOrEmpty(apiPackage.NotaryRoleId))
+            {
+                packageBuilder.WithNotaryRoleId(apiPackage.NotaryRoleId);
             }
 
             if (apiPackage.Trashed != null)

@@ -162,6 +162,14 @@ namespace OneSpanSign.Sdk
             set { showNseLogoInIframe = value; }
         }
 
+        private Nullable<bool> remoteOnlineNotarization = null;
+
+        public Nullable<bool> RemoteOnlineNotarization
+        {
+            get { return remoteOnlineNotarization; }
+            set { remoteOnlineNotarization = value; }
+        }
+
         private Nullable<bool> showSpecifierDownload = null;
 
         /// <summary>
@@ -356,6 +364,8 @@ namespace OneSpanSign.Sdk
             if (showNseLogoInIframe != null)
                 ceremonySettings.ShowNseLogoInIframe = showNseLogoInIframe.Value;
 
+            if (remoteOnlineNotarization != null)
+                ceremonySettings.RemoteOnlineNotarization = remoteOnlineNotarization.Value;
             if (showSpecifierDownload != null)
                 ceremonySettings.ShowSpecifierDownload = showSpecifierDownload.Value;
             

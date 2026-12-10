@@ -55,6 +55,7 @@ namespace SDK.Tests
             Assert.AreEqual(apiPackageSettings1.Ceremony.DeclineButton, sdkPackageSettings1.EnableDecline);
             Assert.AreEqual(apiPackageSettings1.Ceremony.LeftMenuExpand, sdkPackageSettings1.ExpandLeftMenu);
             Assert.AreEqual(apiPackageSettings1.Ceremony.OptOutButton, sdkPackageSettings1.EnableOptOut);
+            Assert.AreEqual(apiPackageSettings1.Ceremony.RemoteOnlineNotarization, sdkPackageSettings1.RemoteOnlineNotarization);
             Assert.AreEqual(apiPackageSettings1.Ceremony.DeclineReasons[0], sdkPackageSettings1.DeclineReasons[0]);
             Assert.AreEqual(apiPackageSettings1.Ceremony.DeclineReasons[1], sdkPackageSettings1.DeclineReasons[1]);
             Assert.AreEqual(apiPackageSettings1.Ceremony.DeclineReasons[2], sdkPackageSettings1.DeclineReasons[2]);
@@ -131,6 +132,7 @@ namespace SDK.Tests
             Assert.AreEqual(apiPackageSettings1.Ceremony.DeclineButton, sdkPackageSettings1.EnableDecline);
             Assert.AreEqual(apiPackageSettings1.Ceremony.LeftMenuExpand, sdkPackageSettings1.ExpandLeftMenu);
             Assert.AreEqual(apiPackageSettings1.Ceremony.OptOutButton, sdkPackageSettings1.EnableOptOut);
+            Assert.AreEqual(apiPackageSettings1.Ceremony.RemoteOnlineNotarization, sdkPackageSettings1.RemoteOnlineNotarization);
             Assert.AreEqual(apiPackageSettings1.Ceremony.DeclineReasons[0], sdkPackageSettings1.DeclineReasons[0]);
             Assert.AreEqual(apiPackageSettings1.Ceremony.DeclineReasons[1], sdkPackageSettings1.DeclineReasons[1]);
             Assert.AreEqual(apiPackageSettings1.Ceremony.DeclineReasons[2], sdkPackageSettings1.DeclineReasons[2]);
@@ -197,6 +199,7 @@ namespace SDK.Tests
                     .WithoutDecline()
                     .WithOptOut()
                     .WithoutWatermark()
+                    .WithRemoteOnlineNotarization()
                     .WithoutCaptureText()
                     .WithoutLeftMenuExpand()
                     .DisableFirstAffidavit()
@@ -242,6 +245,7 @@ namespace SDK.Tests
             apiCeremonySettings.FontSize = 9;
             apiCeremonySettings.DeclineButton = true;
             apiCeremonySettings.OptOutButton = true;
+            apiCeremonySettings.RemoteOnlineNotarization = true;
 
             apiCeremonySettings.AddDeclineReason("Decline reason one");
             apiCeremonySettings.AddDeclineReason("Decline reason two");

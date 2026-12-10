@@ -135,6 +135,11 @@ namespace OneSpanSign.API
             get; set;
         }
 
+        [JsonProperty ("remoteOnlineNotarization")]
+        public Nullable<bool> RemoteOnlineNotarization {
+            get; set;
+        }
+
         [JsonProperty ("showSpecifierDownload")]
         public Nullable<bool> ShowSpecifierDownload {
             get; set;
