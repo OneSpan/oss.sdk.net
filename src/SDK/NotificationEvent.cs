@@ -46,6 +46,11 @@ namespace OneSpanSign.Sdk
         public static NotificationEvent RECIPIENT_OPT_OUT_SMS = new NotificationEvent("RECIPIENT_OPT_OUT_SMS", "RECIPIENT_OPT_OUT_SMS", 35);
         public static NotificationEvent PACKAGE_SMS_NOTIFICATIONS_LIMIT_REACHED = new NotificationEvent("PACKAGE_SMS_NOTIFICATIONS_LIMIT_REACHED", "PACKAGE_SMS_NOTIFICATIONS_LIMIT_REACHED", 36);
         public static NotificationEvent RECIPIENT_BLOCKED = new NotificationEvent("RECIPIENT_BLOCKED", "RECIPIENT_BLOCKED", 37);
+        public static NotificationEvent ATTACHMENTS_SUBMITTED = new NotificationEvent("ATTACHMENTS_SUBMITTED", "ATTACHMENTS_SUBMITTED", 38);
+        public static NotificationEvent ATTACHMENTS_REVIEW_REQUIRED = new NotificationEvent("ATTACHMENTS_REVIEW_REQUIRED", "ATTACHMENTS_REVIEW_REQUIRED", 39);
+        public static NotificationEvent ATTACHMENT_ACCEPTED = new NotificationEvent("ATTACHMENT_ACCEPTED", "ATTACHMENT_ACCEPTED", 40);
+        public static NotificationEvent ATTACHMENT_REJECTED = new NotificationEvent("ATTACHMENT_REJECTED", "ATTACHMENT_REJECTED", 41);
+        public static NotificationEvent ATTACHMENTS_RELEASED = new NotificationEvent("ATTACHMENTS_RELEASED", "ATTACHMENTS_RELEASED", 42);
 
         private static Dictionary<string,NotificationEvent> allNotificationEvents = new Dictionary<string,NotificationEvent>();
 
@@ -88,6 +93,11 @@ namespace OneSpanSign.Sdk
             allNotificationEvents.Add(RECIPIENT_OPT_OUT_SMS.getApiValue(), RECIPIENT_OPT_OUT_SMS);
             allNotificationEvents.Add(PACKAGE_SMS_NOTIFICATIONS_LIMIT_REACHED.getApiValue(), PACKAGE_SMS_NOTIFICATIONS_LIMIT_REACHED);
             allNotificationEvents.Add(RECIPIENT_BLOCKED.getApiValue(), RECIPIENT_BLOCKED);
+            allNotificationEvents.Add(ATTACHMENTS_SUBMITTED.getApiValue(), ATTACHMENTS_SUBMITTED);
+            allNotificationEvents.Add(ATTACHMENTS_REVIEW_REQUIRED.getApiValue(), ATTACHMENTS_REVIEW_REQUIRED);
+            allNotificationEvents.Add(ATTACHMENT_ACCEPTED.getApiValue(), ATTACHMENT_ACCEPTED);
+            allNotificationEvents.Add(ATTACHMENT_REJECTED.getApiValue(), ATTACHMENT_REJECTED);
+            allNotificationEvents.Add(ATTACHMENTS_RELEASED.getApiValue(), ATTACHMENTS_RELEASED);
         }
 
         private NotificationEvent(string apiValue, string sdkValue, int index):base(apiValue,sdkValue,index) 

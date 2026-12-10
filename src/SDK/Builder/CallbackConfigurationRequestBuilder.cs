@@ -102,7 +102,7 @@ namespace OneSpanSign.Sdk.Builder
 
         /// <summary>
         /// Sets whether OneSpan presents its client certificate on each callback. Your endpoint must then trust
-        /// <see cref="Services.CallbackConfigurationService.GetClientCertificateIntermediate"/>.
+        /// <see cref="Services.CallbackConfigurationService.GetCallbackIntermediateCertificate"/>.
         /// </summary>
         public CallbackConfigurationRequestBuilder WithMtlsEnabled(bool mtlsEnabled)
         {

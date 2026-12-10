@@ -12,7 +12,6 @@ namespace SDK.Examples
             CallbackConfigurationExample example = new CallbackConfigurationExample();
             example.Run();
 
-            Assert.AreEqual("ACCOUNT", example.saved.Type);
             Assert.AreEqual(CallbackConfigurationExample.URL, example.saved.Url);
             Assert.IsTrue(example.saved.Enabled);
 

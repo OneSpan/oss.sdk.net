@@ -10,7 +10,6 @@ namespace OneSpanSign.Sdk
             return new CallbackConfiguration
             {
                 Id = view.Id.GetValueOrDefault(),
-                Type = view.Type,
                 Url = view.Url,
                 AuthType = view.AuthType,
                 Events = ToSDKEvents(view.Events),
@@ -68,9 +67,9 @@ namespace OneSpanSign.Sdk
             return result;
         }
 
-        internal static ClientCertificateIntermediate ToSDKClientCertificateIntermediate(PublicIntermediateCertificateView view)
+        internal static CallbackIntermediateCertificate ToSDKCallbackIntermediateCertificate(PublicIntermediateCertificateView view)
         {
-            return new ClientCertificateIntermediate
+            return new CallbackIntermediateCertificate
             {
                 ChainPem = view.ChainPem,
                 Subject = view.Subject,

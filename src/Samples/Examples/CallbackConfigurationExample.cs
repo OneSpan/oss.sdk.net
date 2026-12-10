@@ -37,10 +37,10 @@ namespace SDK.Examples
                 .WithEvents("PACKAGE_CREATE", "PACKAGE_COMPLETE")
                 .Build();
             // The account may already have its callback, e.g. from EventNotificationService; create would then fail with 409.
-            CallbackConfiguration account = FindAccountCallback(service.GetCallbackConfigurations());
-            saved = account == null
+            List<CallbackConfiguration> existing = service.GetCallbackConfigurations();
+            saved = existing.Count == 0
                 ? service.CreateCallbackConfiguration(request)
-                : service.ReplaceCallbackConfiguration(account.Id, request);
+                : service.ReplaceCallbackConfiguration(existing[0].Id, request);
 
             configurations = service.GetCallbackConfigurations();
 
@@ -56,18 +56,6 @@ namespace SDK.Examples
             disabled = service.DisableCallbackConfiguration(saved.Id);
 
             service.DeleteCallbackConfiguration(saved.Id);
-        }
-
-        private static CallbackConfiguration FindAccountCallback(List<CallbackConfiguration> configurations)
-        {
-            foreach (CallbackConfiguration configuration in configurations)
-            {
-                if (configuration.Type == "ACCOUNT")
-                {
-                    return configuration;
-                }
-            }
-            return null;
         }
     }
 }

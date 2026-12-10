@@ -8,15 +8,14 @@ using OneSpanSign.Sdk.Internal;
 namespace OneSpanSign.Sdk.Services
 {
     /// <summary>
-    /// Manages the account's callbacks. Replaces the account-level methods of <see cref="EventNotificationService"/>.
+    /// Manages the account's callback. Replaces the account-level methods of <see cref="EventNotificationService"/>.
     /// </summary>
     /// <remarks>
-    /// <para>An account has at most one account-level callback (<c>Type</c> <c>ACCOUNT</c>) and may have callbacks set
-    /// up by connectors (<c>Type</c> <c>CONNECTOR</c>). Connector callbacks can be read, replaced, enabled, disabled
-    /// and tested, but not created or deleted.</para>
+    /// <para>An account has at most one callback. Callbacks set up by connectors are not visible here.</para>
     /// <para>When the server answers with an HTTP error, methods throw <see cref="OssServerException"/>: its
-    /// <see cref="ServerError"/> has the HTTP status as <c>Code</c> (for example 409 or 400) and the server's
-    /// explanation as <c>Message</c>. Other failures throw <see cref="OssException"/>.</para>
+    /// <see cref="ServerError"/> has the HTTP status as <c>Code</c> (for example 409 or 400), the server's
+    /// explanation as <c>Message</c> and, for a 400, the refused properties as <c>Errors</c>. Other failures throw
+    /// <see cref="OssException"/>.</para>
     /// </remarks>
     public class CallbackConfigurationService
     {
@@ -32,7 +31,7 @@ namespace OneSpanSign.Sdk.Services
         }
 
         /// <summary>
-        /// Returns all callbacks of the account: the account-level one first, if any, then the connector ones.
+        /// Returns the account's callback: a list of at most one, empty if none is set.
         /// </summary>
         public List<CallbackConfiguration> GetCallbackConfigurations()
         {
@@ -99,8 +98,7 @@ namespace OneSpanSign.Sdk.Services
         }
 
         /// <summary>
-        /// Replaces a callback, account-level or connector, with <paramref name="request"/>. Its enabled state does not
-        /// change.
+        /// Replaces the callback with <paramref name="request"/>. Its enabled state does not change.
         /// </summary>
         /// <remarks>
         /// <para>Any property not set in <paramref name="request"/> is cleared, except secrets: a secret left
@@ -149,7 +147,7 @@ namespace OneSpanSign.Sdk.Services
         }
 
         /// <summary>
-        /// Deletes the account-level callback. A connector callback cannot be deleted (409): disable it instead.
+        /// Deletes the callback.
         /// </summary>
         public void DeleteCallbackConfiguration(long callbackId)
         {
@@ -197,14 +195,14 @@ namespace OneSpanSign.Sdk.Services
         /// Returns the OneSpan intermediate CA certificate your callback endpoint must trust to accept mTLS callbacks.
         /// Fails with a 404 when mTLS callbacks are not enabled.
         /// </summary>
-        public ClientCertificateIntermediate GetClientCertificateIntermediate()
+        public CallbackIntermediateCertificate GetCallbackIntermediateCertificate()
         {
             string path = new UrlTemplate(baseUrl).UrlFor(UrlTemplate.CLIENT_CERTIFICATE_INTERMEDIATE_PATH).Build();
-            string message = "Could not get the client certificate intermediate.";
+            string message = "Could not get the callback intermediate certificate.";
             try
             {
                 string response = restClient.Get(path);
-                return CallbackConfigurationConverter.ToSDKClientCertificateIntermediate(
+                return CallbackConfigurationConverter.ToSDKCallbackIntermediateCertificate(
                     JsonConvert.DeserializeObject<PublicIntermediateCertificateView>(response, settings));
             }
             catch (OssServerException e)
@@ -254,20 +252,28 @@ namespace OneSpanSign.Sdk.Services
             ServerError serverError = e.ServerError;
             serverError.Code = e.StatusCode;
             // These endpoints return RFC 9457 problem details, but a proxy in front may still return the classic Error body.
-            string problemMessage = ProblemMessage(e.ErrorDetails);
-            if (problemMessage != null)
+            JObject problem = ReadProblem(e.ErrorDetails);
+            if (problem != null)
             {
-                serverError.Message = problemMessage;
+                string problemMessage = (string)problem["detail"] ?? (string)problem["title"];
+                if (problemMessage != null)
+                {
+                    serverError.Message = problemMessage;
+                }
+                JArray errors = problem["errors"] as JArray;
+                if (errors != null)
+                {
+                    serverError.Errors = errors.ToObject<List<ValidationError>>();
+                }
             }
             return new OssServerException(message + " " + e.Message, serverError, e);
         }
 
-        private static string ProblemMessage(string body)
+        private static JObject ReadProblem(string body)
         {
             try
             {
-                JObject problem = JToken.Parse(body) as JObject;
-                return problem == null ? null : (string)problem["detail"] ?? (string)problem["title"];
+                return JToken.Parse(body) as JObject;
             }
             catch (JsonReaderException)
             {

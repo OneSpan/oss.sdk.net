@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using OneSpanSign.API;
 
 namespace OneSpanSign.Sdk
@@ -27,6 +28,11 @@ namespace OneSpanSign.Sdk
         }
 
         public String Technical
+        {
+            get; set;
+        }
+
+        public List<ValidationError> Errors
         {
             get; set;
         }

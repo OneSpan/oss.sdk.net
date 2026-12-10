@@ -17,13 +17,13 @@ namespace SDK.Tests.Services
     {
         private const string BaseUrl = "http://baseurl";
         private const string Callbacks = BaseUrl + "/notifications/v1/callback-configurations";
-        private const string AccountCallbackJson = "{\"id\":182,\"type\":\"ACCOUNT\",\"url\":\"https://example.com/cb\","
+        private const string AccountCallbackJson = "{\"id\":182,\"url\":\"https://example.com/cb\","
             + "\"authType\":\"OAUTH2_AUTH\",\"events\":[\"PACKAGE_COMPLETE\",\"PACKAGE_READY_FOR_COMPLETE\"],"
             + "\"customHeaderNames\":[\"X-Customer\"],\"mtlsEnabled\":true,\"enabled\":true,"
             + "\"oauth\":{\"grantType\":\"CLIENT_CREDENTIALS\",\"authMechanism\":\"HEADER\","
             + "\"authorizationServerUrl\":\"https://auth.example.com/token\",\"clientId\":\"cid\",\"scope\":null,"
             + "\"ignoreSsl\":false,\"customParameterNames\":[\"audience\"]}}";
-        private const string ConnectorCallbackJson = "{\"id\":1217,\"type\":\"CONNECTOR\",\"url\":\"https://example.com/dyn\","
+        private const string DisabledCallbackJson = "{\"id\":182,\"url\":\"https://example.com/dyn\","
             + "\"authType\":\"BASIC_AUTH\",\"events\":[\"PACKAGE_CREATE\"],\"customHeaderNames\":[],"
             + "\"mtlsEnabled\":false,\"enabled\":false,\"oauth\":null}";
 
@@ -40,17 +40,14 @@ namespace SDK.Tests.Services
         }
 
         [Test]
-        public void ListsEveryCallbackWithItsType()
+        public void ListsTheAccountCallback()
         {
-            clientMock.Setup(c => c.Get(Callbacks)).Returns("[" + AccountCallbackJson + "," + ConnectorCallbackJson + "]");
+            clientMock.Setup(c => c.Get(Callbacks)).Returns("[" + AccountCallbackJson + "]");
 
             List<CallbackConfiguration> callbacks = service.GetCallbackConfigurations();
 
-            Assert.AreEqual(2, callbacks.Count);
-            Assert.AreEqual("ACCOUNT", callbacks[0].Type);
-            Assert.AreEqual("CONNECTOR", callbacks[1].Type);
-            Assert.IsNull(callbacks[1].OAuth);
-            Assert.IsFalse(callbacks[1].Enabled);
+            Assert.AreEqual(1, callbacks.Count);
+            Assert.AreEqual(182, callbacks[0].Id);
         }
 
         [Test]
@@ -141,24 +138,25 @@ namespace SDK.Tests.Services
         [Test]
         public void DisablesWithAPatchAndReturnsTheCallback()
         {
-            clientMock.Setup(c => c.Patch(Callbacks + "/1217", It.IsAny<string>()))
+            clientMock.Setup(c => c.Patch(Callbacks + "/182", It.IsAny<string>()))
                 .Callback<string, string>((path, body) => sentBody = body)
-                .Returns(ConnectorCallbackJson);
+                .Returns(DisabledCallbackJson);
 
-            CallbackConfiguration disabled = service.DisableCallbackConfiguration(1217);
+            CallbackConfiguration disabled = service.DisableCallbackConfiguration(182);
 
             AssertJson("{\"enabled\":false}", sentBody);
             Assert.IsFalse(disabled.Enabled);
+            Assert.IsNull(disabled.OAuth);
         }
 
         [Test]
         public void EnablesWithAPatch()
         {
-            clientMock.Setup(c => c.Patch(Callbacks + "/1217", It.IsAny<string>()))
+            clientMock.Setup(c => c.Patch(Callbacks + "/182", It.IsAny<string>()))
                 .Callback<string, string>((path, body) => sentBody = body)
-                .Returns(ConnectorCallbackJson);
+                .Returns(AccountCallbackJson);
 
-            service.EnableCallbackConfiguration(1217);
+            service.EnableCallbackConfiguration(182);
 
             AssertJson("{\"enabled\":true}", sentBody);
         }
@@ -225,7 +223,7 @@ namespace SDK.Tests.Services
         }
 
         [Test]
-        public void GetsTheClientCertificateIntermediate()
+        public void GetsTheCallbackIntermediateCertificate()
         {
             clientMock.Setup(c => c.Get(BaseUrl + "/notifications/v1/client-certificate/intermediate")).Returns(
                 "{\"chainPem\":\"-----BEGIN CERTIFICATE-----\",\"subject\":\"CN=OneSpan\",\"issuer\":\"CN=Root\","
@@ -233,7 +231,7 @@ namespace SDK.Tests.Services
                 + "\"notAfter\":\"2027-01-01T00:00:00Z\",\"keyAlgorithm\":\"EC P-256\","
                 + "\"signatureAlgorithm\":\"SHA256withECDSA\",\"status\":\"VALID\"}");
 
-            ClientCertificateIntermediate certificate = service.GetClientCertificateIntermediate();
+            CallbackIntermediateCertificate certificate = service.GetCallbackIntermediateCertificate();
 
             Assert.AreEqual("-----BEGIN CERTIFICATE-----", certificate.ChainPem);
             Assert.AreEqual("CN=OneSpan", certificate.Subject);
@@ -274,7 +272,6 @@ namespace SDK.Tests.Services
             CallbackConfiguration callback = service.GetCallbackConfiguration(9);
             CallbackTestResult result = service.TestCallbackConfiguration(CallbackTestRequest.ForSavedCallback(9));
 
-            Assert.AreEqual("SOMETHING_NEW", callback.Type);
             Assert.AreEqual("NEW_AUTH", callback.AuthType);
             Assert.AreEqual("UNRECOGNIZED", callback.Events[0].GetName());
             Assert.AreEqual("NEW_EVENT", callback.Events[0].getApiValue());
@@ -294,6 +291,24 @@ namespace SDK.Tests.Services
 
             Assert.AreEqual(400, error.Code);
             Assert.AreEqual("Illegal character in path", error.Message);
+        }
+
+        [Test]
+        public void AValidationProblemCarriesItsErrors()
+        {
+            clientMock.Setup(c => c.Post(Callbacks, It.IsAny<string>())).Throws(HttpError(400, "Bad Request",
+                "{\"status\":400,\"title\":\"Bad Request\",\"detail\":\"Invalid request content.\","
+                + "\"errors\":[{\"field\":\"url\",\"code\":\"blocked\"},{\"field\":null,\"code\":\"empty\"}]}"));
+
+            ServerError error = ServerErrorOf(() =>
+                service.CreateCallbackConfiguration(NewCallbackConfigurationRequest().Build()));
+
+            Assert.AreEqual(400, error.Code);
+            Assert.AreEqual(2, error.Errors.Count);
+            Assert.AreEqual("url", error.Errors[0].Field);
+            Assert.AreEqual("blocked", error.Errors[0].Code);
+            Assert.IsNull(error.Errors[1].Field);
+            Assert.AreEqual("empty", error.Errors[1].Code);
         }
 
         [Test]
@@ -355,6 +370,7 @@ namespace SDK.Tests.Services
             Assert.AreEqual(401, error.Code);
             Assert.AreEqual("Invalid api key", error.Message);
             Assert.AreEqual("error.unauthorised.noSession", error.MessageKey);
+            Assert.IsNull(error.Errors);
         }
 
         [Test]

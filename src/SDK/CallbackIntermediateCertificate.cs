@@ -9,7 +9,7 @@ namespace OneSpanSign.Sdk
     /// Add <see cref="ChainPem"/> to the callback endpoint's trust store. Every other property describes the
     /// intermediate itself; <c>Status</c> is <c>VALID</c>, <c>EXPIRED</c> or <c>NOT_YET_VALID</c>.
     /// </remarks>
-    public class ClientCertificateIntermediate
+    public class CallbackIntermediateCertificate
     {
         public string ChainPem { get; set; }
 
