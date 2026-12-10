@@ -161,6 +161,23 @@ namespace SDK.Tests
             Assert.IsFalse (without.RemoteOnlineNotarization.Value);
         }
 
+        [Test]
+        public void ShowSpecifierDownload()
+        {
+            DocumentPackageSettingsBuilder builder = DocumentPackageSettingsBuilder.NewDocumentPackageSettings ();
+            DocumentPackageSettings unset = builder.Build ();
+            Assert.IsFalse (unset.ShowSpecifierDownload.HasValue);
+            Assert.IsNull (unset.toAPIPackageSettings ().Ceremony.ShowSpecifierDownload);
+            DocumentPackageSettings with = builder.WithShowSpecifierDownload ().Build ();
+            Assert.IsTrue (with.ShowSpecifierDownload.HasValue);
+            Assert.IsTrue (with.ShowSpecifierDownload.Value);
+            Assert.IsTrue (with.toAPIPackageSettings ().Ceremony.ShowSpecifierDownload.Value);
+            DocumentPackageSettings without = builder.WithoutShowSpecifierDownload ().Build ();
+            Assert.IsTrue (without.ShowSpecifierDownload.HasValue);
+            Assert.IsFalse (without.ShowSpecifierDownload.Value);
+            Assert.IsFalse (without.toAPIPackageSettings ().Ceremony.ShowSpecifierDownload.Value);
+        }
+
     }
 }
 

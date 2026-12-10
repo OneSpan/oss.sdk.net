@@ -35,6 +35,7 @@ namespace OneSpanSign.Sdk
         private Nullable<bool> showNseOverview = null;
         private Nullable<bool> showNseLogoInIframe = null;
         private Nullable<bool> remoteOnlineNotarization = null;
+        private Nullable<bool> showSpecifierDownload = null;
 
         private string linkText = null;
         private string linkTooltip = null;
@@ -263,11 +264,29 @@ namespace OneSpanSign.Sdk
         }
 
         /// <summary>
+        /// Shows the download controls on the Specify Recipients page. It is not an access control.
+        /// </summary>
+        public DocumentPackageSettingsBuilder WithShowSpecifierDownload ()
+        {
+            showSpecifierDownload = true;
+            return this;
+        }
+
+        /// <summary>
         /// The package is not a Remote Online Notarization (RON).
         /// </summary>
         public DocumentPackageSettingsBuilder WithoutRemoteOnlineNotarization ()
         {
             remoteOnlineNotarization = false;
+            return this;
+        }
+
+        /// <summary>
+        /// Hides the download controls on the Specify Recipients page. It is not an access control.
+        /// </summary>
+        public DocumentPackageSettingsBuilder WithoutShowSpecifierDownload ()
+        {
+            showSpecifierDownload = false;
             return this;
         }
 
@@ -459,6 +478,7 @@ namespace OneSpanSign.Sdk
             result.ShowNseOverview = showNseOverview;
             result.ShowNseLogoInIframe = showNseLogoInIframe;
             result.RemoteOnlineNotarization = remoteOnlineNotarization;
+            result.ShowSpecifierDownload = showSpecifierDownload;
 
             result.CeremonyLayoutSettings = ceremonyLayoutSettings;
             foreach (IntegrationFrameworkWorkflow ifWorkflow in integrationFrameworkWorkflows)

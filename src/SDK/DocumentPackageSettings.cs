@@ -170,6 +170,20 @@ namespace OneSpanSign.Sdk
             set { remoteOnlineNotarization = value; }
         }
 
+        private Nullable<bool> showSpecifierDownload = null;
+
+        /// <summary>
+        /// Shows or hides the download controls on the Specify Recipients page, where a specifier
+        /// downloads one document or all documents of the transaction. It is not an access control: it does
+        /// not change who can call the download API.
+        /// DEFAULT: null, the setting is not sent.
+        /// </summary>
+        public Nullable<bool> ShowSpecifierDownload
+        {
+            get { return showSpecifierDownload; }
+            set { showSpecifierDownload = value; }
+        }
+
         private List<string> declineReasons = new List<string> ();
 
         public List<string> DeclineReasons 
@@ -352,6 +366,8 @@ namespace OneSpanSign.Sdk
 
             if (remoteOnlineNotarization != null)
                 ceremonySettings.RemoteOnlineNotarization = remoteOnlineNotarization.Value;
+            if (showSpecifierDownload != null)
+                ceremonySettings.ShowSpecifierDownload = showSpecifierDownload.Value;
             
             foreach (string declineReason in declineReasons)
                 ceremonySettings.DeclineReasons.Add (declineReason);

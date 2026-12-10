@@ -80,6 +80,7 @@ namespace SDK.Tests
             Assert.AreEqual(apiPackageSettings1.Ceremony.DefaultTimeBasedExpiry, sdkPackageSettings1.DefaultTimeBasedExpiry);
             Assert.AreEqual(apiPackageSettings1.Ceremony.RemainingDays, sdkPackageSettings1.RemainingDays);
             Assert.AreEqual(apiPackageSettings1.Ceremony.MaxAttachmentFiles, sdkPackageSettings1.MaxAttachmentFiles);
+            Assert.AreEqual(apiPackageSettings1.Ceremony.ShowSpecifierDownload, sdkPackageSettings1.ShowSpecifierDownload);
             Assert.AreEqual(apiPackageSettings1.IntegrationFrameworkWorkflows[0].Name, sdkPackageSettings1.IntegrationFrameworkWorkflows[0].Name);
             Assert.AreEqual(apiPackageSettings1.IntegrationFrameworkWorkflows[0].Connector.ToString(), sdkPackageSettings1.IntegrationFrameworkWorkflows[0].Connector.ToString());
         }
@@ -156,8 +157,36 @@ namespace SDK.Tests
             Assert.AreEqual(apiPackageSettings1.Ceremony.DefaultTimeBasedExpiry, sdkPackageSettings1.DefaultTimeBasedExpiry);
             Assert.AreEqual(apiPackageSettings1.Ceremony.RemainingDays, sdkPackageSettings1.RemainingDays);
             Assert.AreEqual(apiPackageSettings1.Ceremony.MaxAttachmentFiles, sdkPackageSettings1.MaxAttachmentFiles);
+            Assert.AreEqual(apiPackageSettings1.Ceremony.ShowSpecifierDownload, sdkPackageSettings1.ShowSpecifierDownload);
             Assert.AreEqual(apiPackageSettings1.IntegrationFrameworkWorkflows[0].Name, sdkPackageSettings1.IntegrationFrameworkWorkflows[0].Name);
             Assert.AreEqual(apiPackageSettings1.IntegrationFrameworkWorkflows[0].Connector.ToString(), sdkPackageSettings1.IntegrationFrameworkWorkflows[0].Connector.ToString());
+        }
+
+        [Test()]
+        public void ConvertShowSpecifierDownloadFalse()
+        {
+            apiPackageSettings1 = CreateTypicalAPIPackageSettings();
+            apiPackageSettings1.Ceremony.ShowSpecifierDownload = false;
+            sdkPackageSettings1 = new DocumentPackageSettingsConverter(apiPackageSettings1).toSDKDocumentPackageSettings();
+
+            Assert.IsTrue(sdkPackageSettings1.ShowSpecifierDownload.HasValue);
+            Assert.IsFalse(sdkPackageSettings1.ShowSpecifierDownload.Value);
+
+            apiPackageSettings2 = new DocumentPackageSettingsConverter(sdkPackageSettings1).toAPIPackageSettings();
+            Assert.IsFalse(apiPackageSettings2.Ceremony.ShowSpecifierDownload.Value);
+        }
+
+        [Test()]
+        public void ConvertShowSpecifierDownloadUnset()
+        {
+            apiPackageSettings1 = CreateTypicalAPIPackageSettings();
+            apiPackageSettings1.Ceremony.ShowSpecifierDownload = null;
+            sdkPackageSettings1 = new DocumentPackageSettingsConverter(apiPackageSettings1).toSDKDocumentPackageSettings();
+
+            Assert.IsFalse(sdkPackageSettings1.ShowSpecifierDownload.HasValue);
+
+            apiPackageSettings2 = new DocumentPackageSettingsConverter(sdkPackageSettings1).toAPIPackageSettings();
+            Assert.IsNull(apiPackageSettings2.Ceremony.ShowSpecifierDownload);
         }
 
         private OneSpanSign.Sdk.DocumentPackageSettings CreateTypicalSDKDocumentPackageSettings()
@@ -192,6 +221,7 @@ namespace SDK.Tests
                     .WithDefaultTimeBasedExpiry ()
                     .WithRemainingDays(14)
                     .WithMaxAttachmentFiles(2)
+                    .WithShowSpecifierDownload()
                     .WithCeremonyLayoutSettings(CeremonyLayoutSettingsBuilder.NewCeremonyLayoutSettings()
                         .WithoutGlobalDownloadButton()
                         .WithoutGlobalConfirmButton()
@@ -241,6 +271,7 @@ namespace SDK.Tests
             apiCeremonySettings.EnforceCaptureSignature = true;
             apiCeremonySettings.LeftMenuExpand = true;
             apiCeremonySettings.MaxAttachmentFiles = 2;
+            apiCeremonySettings.ShowSpecifierDownload = true;
 
             Style style = new Style();
             style.BackgroundColor = "white";
