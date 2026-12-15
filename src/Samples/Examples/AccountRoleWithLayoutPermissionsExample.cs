@@ -27,8 +27,8 @@ namespace SDK.Examples
         override public void Execute()
         {
             //Setup ossclient for role and permission enabled user
-            ossClientWithRoleAndPermission = new OssClient(props.Get("api.key.withRolesAndPermission"), props.Get("api.url"), props.Get("webpage.url"), true);
-            senderEmail = props.Get("sender.email.withRolesAndPermission");
+            ossClientWithRoleAndPermission = new OssClient(props.Get("api.key.WithRolesAndPermission"), props.Get("api.url"), props.Get("webpage.url"), true);
+            senderEmail = props.Get("sender.email.WithRolesAndPermission");
 
             //Get existing roles
             result1 = ossClientWithRoleAndPermission.AccountService.getAccountRoles();
