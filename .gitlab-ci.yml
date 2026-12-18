@@ -43,8 +43,32 @@ packNuget:
 
 deployNuget:
     stage: deployNuget
+    # NuGet Trusted Publishing: no long-lived API key. GitLab issues an OIDC token for this job,
+    # nuget.org exchanges it for a short-lived (1 hour) API key if it matches the trusted
+    # publishing policy (namespace onespan/da/oss, project oss.sdk.net, ref must be a branch).
+    # NUGET_USER is the nuget.org username of the account that created that policy.
+    id_tokens:
+        NUGET_OIDC_TOKEN:
+            aud: https://www.nuget.org
     script:
-        - dotnet nuget push ./artifacts/*.nupkg -s https://api.nuget.org/v3/index.json -k "$NUGET_KEY"
+        - |
+          if [ -z "$NUGET_USER" ]; then
+            echo "NUGET_USER is not set - add it as a CI/CD variable (nuget.org username of the trusted publishing policy owner)" >&2
+            exit 1
+          fi
+          RESPONSE=$(curl -sS --fail-with-body -X POST https://www.nuget.org/api/v2/token \
+            -H "Authorization: Bearer $NUGET_OIDC_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"username\":\"$NUGET_USER\",\"tokenType\":\"ApiKey\"}") || {
+            echo "nuget.org token exchange failed: $RESPONSE" >&2
+            exit 1
+          }
+          NUGET_TEMP_KEY=$(printf '%s' "$RESPONSE" | sed -n 's/.*"apiKey"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+          if [ -z "$NUGET_TEMP_KEY" ]; then
+            echo "nuget.org token response did not contain an apiKey" >&2
+            exit 1
+          fi
+          dotnet nuget push ./artifacts/*.nupkg -s https://api.nuget.org/v3/index.json -k "$NUGET_TEMP_KEY"
         # Tag the released commit on GitHub (the source of truth; this project is a pull mirror).
         # Runs only after the push above succeeded. GITHUB_DEPLOY_KEY is a File variable holding
         # the private key of a write-enabled deploy key on OneSpan/oss.sdk.net.
